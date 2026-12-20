@@ -1,0 +1,23 @@
+# SjakkOla
+
+Sjakktrener i nettleseren: analyse med Stockfish 19, strategikort, direkte partier fra Lichess og kobling til GoChess-brett (Particula) over Bluetooth.
+
+Adresse: https://akrian83.github.io/SjakkOla/
+
+## Bruk på Android-nettbrett
+1. Åpne adressen i Chrome. Bluetooth-tilkobling krever Chrome eller Edge (ikke iPhone/iPad).
+2. Lukk GoChess-appen – brettet kan bare være koblet til én ting om gangen.
+3. Trykk «Koble til brett» og velg `GoChessL_…`. Gi tillatelse til «Enheter i nærheten».
+4. Havner lysene på feil ruter: trykk «Kalibrer» og løft bonden på e2.
+
+Lysene på brettet: oransje = ta bort brikken, grønn = sett en brikke her, blå = hint/gjetning, rød = trussel.
+
+## Filer
+- `index.html` – hele appen.
+- `sf/` – Stockfish 19 (lite, én tråd), WebAssembly. Faller tilbake til Stockfish 10 fra CDN om WebAssembly ikke virker.
+- `.github/workflows/pages.yml` – publiserer til GitHub Pages ved push til `main`.
+
+## Lisens og kilder
+- Stockfish er GPLv3, se `sf/COPYING-stockfish.txt`. Kildekode: https://github.com/official-stockfish/Stockfish og https://github.com/nmrugg/stockfish.js
+- chess.js og brikkebilder (cburnett, lichess) lastes fra CDN.
+- GoChess-protokollen er implementert ut fra Particulas offentlige protokollbeskrivelse; ingen kode fra deres SDK er kopiert. Ikke testet mot fysisk brett ennå.
