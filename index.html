@@ -212,6 +212,34 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
  .strat{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px}.sname{font-size:16px}
  .live .row label{display:none}
 }
+.pmodes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pmodes button{min-height:38px;font-size:14px;padding:0 11px}
+#pSetup:empty,#pState:empty{display:none}
+#pSetup{margin-top:12px;padding-top:12px;border-top:1px solid var(--wal3)}
+.pstate{margin-top:12px}
+.phead{margin:0 0 6px;font-weight:600}
+.pgrid{display:flex;flex-wrap:wrap;gap:10px 16px}
+.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--onm)}
+.pgrid select,#cPlay input:not([type=checkbox]),#gcLum{min-height:40px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal);color:var(--on);font:500 15px Inter,system-ui,sans-serif;padding:0 10px}
+#gcLum{min-height:38px;font-size:14px}
+.row.pl{justify-content:flex-start;margin-top:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;white-space:normal}
+.chk input{width:20px;height:20px}
+.small.pnote,.pnote{white-space:normal;margin:8px 0 0}
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:320px;overflow:auto}
+.plist button{justify-content:space-between;min-height:40px;font-size:14px;font-weight:500;flex-wrap:wrap;padding:6px 12px}
+.pclks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.pclk{background:var(--wal);border:2px solid var(--wal3);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;min-width:0}
+.pclk span{font-size:13px;color:var(--onm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pclk b{font:700 clamp(26px,4vw,40px)/1.1 'Inter Tight',Inter,sans-serif;font-variant-numeric:tabular-nums}
+.pclk.on{border-color:var(--acc);background:var(--wal3)}
+.pclk.low b{color:var(--bad)}
+.pchal{background:var(--wal);border-radius:8px;padding:6px 10px}
+.blind #cStrat,.blind #graph,.blind #moves .q,.blind #moves .me,.blind #cFlow .key{display:none!important}
+.blind #evalbar,.blind #vEval{visibility:hidden}
+.blind #bThr{display:none}
+.pmode .tg.play,.pmode #gcHint,.pmode #sideSeg,.pmode #bEdit{display:none!important}
+.lowbat{color:var(--bad)!important}
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 </head>
@@ -242,7 +270,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
     <div class="pl pside" id="pBot" hidden></div>
     <div class="devbar" id="lDev" hidden><span id="lDevTxt"></span><button id="lBack" class="pri">Tilbake til partiet</button></div>
     <div class="gcbar" id="gcBar" hidden>
-     <div class="row"><span class="rd" id="gcDot"></span><b id="gcName">GoChess</b><span class="small" id="gcBat"></span><button id="gcHint" aria-pressed="false" title="Lys opp beste trekk på brettet">Hint på brettet</button><button id="gcCal" title="Bruk hvis lysene havner på feil ruter">Kalibrer</button><button id="gcNew" hidden>Nytt parti fra brettet</button><button id="gcOff">Koble fra</button></div>
+     <div class="row"><span class="rd" id="gcDot"></span><b id="gcName">GoChess</b><span class="small" id="gcBat"></span><button id="gcHint" aria-pressed="false" title="Lys opp beste trekk på brettet">Hint på brettet</button><button id="gcCal" title="Bruk hvis lysene havner på feil ruter">Kalibrer</button><button id="gcNew" hidden>Nytt parti fra brettet</button><select id="gcLum" aria-label="Lysstyrke på brettet"><option value="100">Lys 100 %</option><option value="60">Lys 60 %</option><option value="30">Lys 30 %</option></select><button id="gcOff">Koble fra</button></div>
      <p id="gcSt" role="status"></p>
     </div>
     <div class="tools" id="tools">
@@ -256,6 +284,12 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
     <div id="liveBar" class="live" hidden>
      <div class="lhd"><span class="rd" id="lDot"></span><span id="lEv"></span><a id="lLink" target="_blank" rel="noopener" hidden>Åpne på Lichess</a></div>
           <div class="row"><span id="lSt" class="small"></span><button id="lPause">Pause</button><label class="small" for="lInt">Hent hvert</label><select id="lInt"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select><button id="lGuess" title="Spill ditt forslag på brettet før spilleren trekker, og se det vurdert mot spilleren og motoren" aria-pressed="false">Gjett neste trekk</button></div>
+    </div>
+    <div class="card" id="cPlay">
+     <div class="hd"><h2>Spill og trening</h2></div>
+     <div class="pmodes" id="pModes"><button data-tab="ai">Mot Stockfish</button><button data-tab="pz">Oppgaver</button><button data-tab="op">Åpninger</button><button data-tab="ck">To spillere</button><button data-tab="rv">Gjennomgang</button><button data-tab="li">Lichess</button><button data-tab="cc">Chess.com</button><button data-tab="mer">Mer</button></div>
+     <div id="pState"></div>
+     <div id="pSetup"></div>
     </div>
     <div class="card" id="cTrain" hidden>
      <div class="hd"><h2>Trening: gjett trekket</h2><span class="small" id="tScore"></span></div>
@@ -405,8 +439,8 @@ function render(){
  const t=turn(S.root);$('tW').setAttribute('aria-pressed',t==='w');$('tB').setAttribute('aria-pressed',t==='b');
  $('bBack').disabled=$('bStart').disabled=S.idx===0;$('bFwd').disabled=$('bEnd').disabled=S.idx>=S.moves.length;
  if(document.activeElement!==$('fen'))$('fen').value=fen;
- const cg=curGame();$('sideSeg').hidden=!edit&&(S.moves.length>0||!!cg?.live);$('drop').hidden=!!cg?.live&&!isEmpty();
- live();renderLiveBar();fitSoon();gcHook&&gcHook();
+ const cg=curGame();$('sideSeg').hidden=!edit&&(S.moves.length>0||!!cg?.live);$('drop').hidden=(!!cg?.live||!!cg?.mode)&&!isEmpty();
+ live();renderLiveBar();fitSoon();gcHook&&gcHook();pCls();
 }
 function mini(fen,last){
  const b=parse(fen);let h='';
@@ -424,13 +458,15 @@ function arrow(u,col,w,op,num,dash){
 }
 function drawArrows(){
  const fen=cur();let h='';
- if(!edit){
+ if(!edit&&!blindNow()){
   lines.forEach((l,n)=>{if(n!==pick&&l&&l.fen===fen&&l.pv[0])h+=arrow(l.pv[0],COLS[n],.11,.6)});
   const l=lines[pick];
   if(l&&l.fen===fen)for(let k=Math.min(3,l.pv.length-1);k>=0;k--)h+=arrow(l.pv[k],COLS[pick],k?.11:.17,k?.85-k*.12:.92,k+1,k%2===1);
   const t=thrOn&&threat(fen);if(t)h+=arrow(t.uci,'#e5383b',.13,.85);
   const gg=curGame()?.guess;if(gg&&gg.base===fen)h+=arrow(gg.uci,'#3fbf5f',.15,.95);
  }
+ const hm=!edit&&PL.hint.fen===fen&&PL.hint.lvl?hintMove():null;
+ if(hm){if(PL.hint.lvl>1)h+=arrow(hm,'#2f7cf6',.17,.95);else{const[x,y]=center(hm.slice(0,2));h+=`<circle cx="${x}" cy="${y}" r=".42" fill="none" stroke="#2f7cf6" stroke-width=".1"/>`}}
  $('arrows').innerHTML=h;
 }
 function renderMoves(){
@@ -468,7 +504,7 @@ function play(from,to,promo){
  const g=new Chess(cur()),m=g.move({from,to,promotion:promo||'q'});if(!m)return false;
  S.moves=S.moves.slice(0,S.idx);S.moves.push({from,to,san:m.san,fen:g.fen(),uci:from+to+(m.promotion||'')});S.idx++;return true;
 }
-function update(){sel=null;render();analyze();save()}
+function update(){sel=null;render();analyze();save();pAfter()}
 function setRoot(fen,keepFlags){S.root=fen;S.moves=[];S.idx=0;if(!keepFlags)flags.clear();update()}
 function stopAll(){clearTimeout(anim);anim=0;if(auto)setAuto(false)}
 
@@ -529,6 +565,7 @@ $('fen').addEventListener('keydown',e=>{if(e.key==='Enter')$('bFen').click()});
 $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(cur());$('bCopy').textContent='Kopiert';setTimeout(()=>$('bCopy').textContent='Kopier',1500)}catch(e){$('fen').select()}};
 $('moves').addEventListener('click',e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i)go(+i)});
 function playLine(n,upto,animate){
+ if(curGame()?.mode&&curGame().mode.t!=='review')return;
  const l=lines[n],f=cur();if(!l||l.fen!==f)return;stopAll();
  const pv=l.pv.slice(0,upto);
  if(!animate){for(const u of pv)if(!play(u.slice(0,2),u.slice(2,4),u[4]))break;update();return}
@@ -615,6 +652,9 @@ function live(){
  gcHook&&gcHook();
  const fen=cur(),ok=lines.filter(l=>l&&l.fen===fen);
  const top=ok[0]||getEval(fen);
+ if(blindNow()){$('vEval').textContent='·';$('vEval').classList.remove('b');let g0=null;try{g0=new Chess(fen)}catch(e){}
+  $('vTxt').textContent=g0&&g0.in_checkmate()?`Sjakkmatt – ${turn(fen)==='w'?'svart':'hvit'} vinner`:g0&&g0.game_over()?'Remis':(MODE()?.t==='puzzle'?'Finn det beste trekket':'Analysen er skjult under partiet');
+  $('vBest').textContent=g0&&!g0.game_over()?`${turn(fen)==='w'?'Hvit':'Svart'} i trekk`:'';$('vThr').textContent='';$('summary').textContent='';drawArrows();renderMoves();drawGraph();return}
  $('vEval').textContent=evTxt(top);$('vEval').classList.toggle('b',!!isB(top));
  let g=null;try{g=new Chess(fen)}catch(e){}
  if(g&&g.in_checkmate())$('vTxt').textContent=`Sjakkmatt – ${turn(fen)==='w'?'svart':'hvit'} vinner`;
@@ -655,6 +695,7 @@ function live(){
 }
 function analyze(){
  const fen=cur();lines=[];pvSig='';
+ if(noEngine()){E.want=null;if(E.st==='busy'){E.st='stop';W.postMessage('stop')}H.pri=[];H.pvq=[];H.hist=[];live();return}
  const pr=problem(fen);
  const halt=()=>{E.want=null;if(E.st==='busy'){E.st='stop';W.postMessage('stop')}};
  if(pr){$('strats').innerHTML=`<p class="status warn">${esc(pr)}</p>`;$('depth').textContent='Venter på gyldig stilling';halt();live();return}
@@ -844,7 +885,7 @@ function snap(){syncOut();return{G}}
 function thumb(g){const fen=g.S.idx?g.S.moves[g.S.idx-1].fen:g.S.root,b=parse(fen);let h='';
  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const q=g.S.flip?FILES[7-j]+(i+1):FILES[j]+(8-i),f=j,p=b[q];h+=`<div class="${(i+j)%2?'d':'l'}">${p?pieceEl(p):''}</div>`}return h}
 function renderTabs(){
- $('tabs').innerHTML=G.games.map(g=>{const fen=g.S.idx?g.S.moves[g.S.idx-1].fen:g.S.root,blank=fen.startsWith('8/8/8/8/8/8/8/8 '),e=blank?null:getEval(fen),n=g.S.moves.length;
+ $('tabs').innerHTML=G.games.map(g=>{const fen=g.S.idx?g.S.moves[g.S.idx-1].fen:g.S.root,blank=fen.startsWith('8/8/8/8/8/8/8/8 '),M=g.mode,hideE=M&&(M.t==='online'?!M.over:M.t==='puzzle'?!M.done:M.t!=='review'&&M.hide&&!M.over),e=blank||hideE?null:getEval(fen),n=g.S.moves.length;
   return `<div class="tab${g.id===G.active?' on':''}" data-g="${esc(g.id)}"><button class="go" data-go="${esc(g.id)}"${g.id===G.active?' aria-current="true"':''}><span class="thumb cg-wrap">${thumb(g)}</span><span><span class="tname">${g.live&&g.live.unseen?'<i class="new"></i>':''}${esc(g.name)}</span><span class="tsub">${g.live?liveSub(g):(blank&&!n?'Tomt – last opp bilde':n?n+' halvtrekk':'Ingen trekk')}${e?' · '+evShort(e):''}</span></span></button><button class="x" data-del="${esc(g.id)}" aria-label="Slett ${esc(g.name)}" title="Slett spill">×</button></div>`}).join('');
  const g=curGame();if(g&&document.activeElement!==$('gname'))$('gname').value=g.name;
 }
@@ -886,6 +927,7 @@ function clean(x){
  if(L&&typeof L==='object'&&/^(bc|li)$/.test(L.kind)&&/^[A-Za-z0-9]{8}$/.test(L.game)&&(L.kind==='li'||/^[A-Za-z0-9]{8}$/.test(L.round))){
   o.live={kind:L.kind,round:L.round,game:L.game,int:[15,20,30,60].includes(+L.int)?+L.int:20,result:String(L.result||'*'),white:L.white||null,black:L.black||null,ev:String(L.ev||''),url:String(L.url||''),delay:+L.delay||0,at:+L.at||0,paused:!!L.paused};
   o.main=Array.isArray(x.main)?x.main.filter(m=>m&&m.fen&&m.san):[];o.guesses=Array.isArray(x.guesses)?x.guesses.slice(0,30):[];o.guess=x.guess&&x.guess.base?x.guess:null}
+ if(x.mode&&typeof x.mode==='object'&&/^(ai|clock|puzzle|open|review|online)$/.test(x.mode.t))o.mode=x.mode;
  return o;
 }
 function start(d){
@@ -1030,6 +1072,7 @@ function renderTrain(g){
  $('tList').innerHTML=rows.join('');
 }
 function userMove(from,to){
+ const pu=pUser(from,to);if(pu!==undefined)return pu;
  const g=curGame(),L=g&&g.live;
  if(L&&guessOn&&L.result==='*'&&!isDev(g)&&S.idx===(g.main||[]).length){
   const base=cur(),c=new Chess(base),m=c.move({from,to,promotion:'q'});if(!m)return false;
@@ -1134,9 +1177,12 @@ function gcMoves(fen,ph){
 function gcEval(){
  if(!GC.on||!GC.phys||edit)return gcSoon();
  const fen=cur(),ph=GC.phys;
- if(same(ph,occ(fen))){gcSoon();return}
+ if(same(ph,occ(fen))){if(PL.bad){PL.bad=null;if(PL.cls==='bad')PL.msg='';renderPlay()}gcSoon();return}
  const g=curGame();
  if(g?.guess&&same(ph,occ(g.guess.fen))){gcSoon();return}
+ const pm=MODE();
+ if(pm&&pm.pend&&pm.pend===S.idx&&same(ph,occ(posAt(S.idx-1)))){pUndo(1);return}
+ if(pm&&pm.t==='ai'&&!pm.over&&S.idx>=2&&S.idx===S.moves.length&&turn(fen)===pm.color&&same(ph,occ(posAt(S.idx-2)))){pUndo(2);return}
  let ms=gcMoves(fen,ph);
  if(ms.length===1){const m=ms[0],r=userMove(m.from,m.to);
   if(r){GC.lastUser={fen,at:Date.now(),idx:S.idx};if(r==='guess'){sel=null;render()}else update();return}}
@@ -1146,18 +1192,22 @@ function gcEval(){
   if(ms.length===1){S.idx--;const r=userMove(ms[0].from,ms[0].to);if(r){GC.lastUser={fen:L.fen,at:Date.now(),idx:S.idx-1};update();return}S.idx++}}
  gcSoon();
 }
-let gcQ=0;const gcSoon=()=>{if(GC.on&&!gcQ)gcQ=setTimeout(()=>{gcQ=0;gcLeds();renderGC()},120)};gcHook=gcSoon;
+let gcQ=0;const gcSoon=()=>{if(GC.on&&!gcQ)gcQ=setTimeout(()=>{gcQ=0;gcLeds();renderGC()},120)};gcHook=()=>{gcSoon();pSoon()};
 const COL={from:[255,90,0],to:[0,255,40],hint:[0,90,255],thr:[255,0,0]};
 function gcPlan(){
  // hva brettet skal vise, og hvilken melding
  const fen=cur(),want=occ(fen),ph=GC.phys,P=[];let msg='',cls='';
  if(!ph)return{P,msg:'Leser brettet…',cls:''};
- const g=curGame();
+ const g=curGame(),pm=MODE();
+ if(PL.bad&&PL.bad.fen===fen&&same(ph,occ(PL.bad.after)))return{P:[[PL.bad.from,COL.thr],[PL.bad.to,COL.thr]],msg:PL.bad.msg,cls:'warn'};
+ if(pm?.pend&&S.idx===pm.pend&&same(ph,want)){const x=S.moves[S.idx-1];return{P:[[x.from,COL.thr],[x.to,COL.thr]],msg:'Feiltrekk: sett brikken tilbake for å angre, eller trykk «Fortsett».',cls:'warn'}}
  if(g?.guess&&same(ph,occ(g.guess.fen)))return{P:[[g.guess.uci.slice(0,2),COL.hint],[g.guess.uci.slice(2,4),COL.hint]],msg:`Gjetning registrert: ${NS(g.guess.san)}. Når spilleren trekker, viser lysene hvordan du setter brettet riktig.`,cls:'ok'};
  if(same(ph,want)){
   msg='Brettet stemmer med stillingen.';cls='ok';
-  if(GC.hint){const b=lines[0]?.fen===fen?lines[0].pv[0]:getEval(fen)?.best;if(b){P.push([b.slice(0,2),COL.hint],[b.slice(2,4),COL.hint]);msg+=' Blått = beste trekk.'}}
-  const t=thrOn&&!edit&&threat(fen);if(t){P.push([t.uci.slice(0,2),COL.thr],[t.uci.slice(2,4),COL.thr]);msg+=' Rødt = motstanderens trussel.'}
+  const hm=PL.hint.fen===fen&&PL.hint.lvl?hintMove():null;
+  if(hm){P.push([hm.slice(0,2),COL.hint]);if(PL.hint.lvl>1)P.push([hm.slice(2,4),COL.hint]);msg+=PL.hint.lvl>1?' Blått = hint-trekket.':' Blått = brikken du bør flytte.'}
+  else if(GC.hint&&!pm&&!blindNow()){const b=lines[0]?.fen===fen?lines[0].pv[0]:getEval(fen)?.best;if(b){P.push([b.slice(0,2),COL.hint],[b.slice(2,4),COL.hint]);msg+=' Blått = beste trekk.'}}
+  const t=thrOn&&!edit&&!blindNow()&&threat(fen);if(t){P.push([t.uci.slice(0,2),COL.thr],[t.uci.slice(2,4),COL.thr]);msg+=' Rødt = motstanderens trussel.'}
   return{P,msg,cls}}
  if(S.idx>0&&same(ph,occ(posAt(S.idx-1)))){
   const m=S.moves[S.idx-1],h=new Chess(posAt(S.idx-1)),x=h.move({from:m.from,to:m.to,promotion:(m.uci||'')[4]||'q'});
@@ -1169,7 +1219,7 @@ function gcPlan(){
  out.slice(0,10).forEach(q=>P.push([q,COL.from]));inn.slice(0,10).forEach(q=>P.push([q,COL.to]));
  const n=out.length+inn.length;
  if(Date.now()-GC.lastDown<1500&&n<=3)return{P:[],msg:'',cls:''};
- msg=edit?'Redigering: oransje = brikke som ikke står på skjermen, grønn = brikke som mangler på brettet.':`Brettet avviker på ${n} ${n===1?'rute':'ruter'}: oransje = fjern brikken, grønn = sett en brikke her.${out.length===1&&inn.length===1?' Ser du ikke et lovlig trekk? Sjekk om en brikke står litt utenfor ruten.':''}`;
+ msg=n>6&&!edit?`Sett opp stillingen som på skjermen (${n} ruter avviker, lysene viser opptil 10 av gangen): oransje = fjern brikken, grønn = sett en brikke her.`:edit?'Redigering: oransje = brikke som ikke står på skjermen, grønn = brikke som mangler på brettet.':`Brettet avviker på ${n} ${n===1?'rute':'ruter'}: oransje = fjern brikken, grønn = sett en brikke her.${out.length===1&&inn.length===1?' Ser du ikke et lovlig trekk? Sjekk om en brikke står litt utenfor ruten.':''}`;
  return{P,msg,cls:'warn'};
 }
 function gcLeds(){
@@ -1177,7 +1227,7 @@ function gcLeds(){
  const groups=new Map();for(const[q,c]of P){if(!/^[a-h][1-8]$/.test(q))continue;const k=c.join();if(!groups.has(k))groups.set(k,{c,sq:new Set()});groups.get(k).sq.add(q)}
  const key=[...groups].map(([k,v])=>k+':'+[...v.sq].sort().join()).sort().join('|');if(key===GC.ledKey)return;GC.ledKey=key;
  if(!groups.size){gcWrite([0x32,0,0,0,0,0,0,0,0,0,0,0,1]);return}
- const b=[0x34];for(const{c,sq}of groups.values()){b.push(sq.size);for(const q of sq){const[r,cc]=gcFromSq(q);b.push((r<<4)|cc)}b.push(c[0],c[1],c[2])}
+ const b=[0x34];for(const{c,sq}of groups.values()){b.push(sq.size);for(const q of sq){const[r,cc]=gcFromSq(q);b.push((r<<4)|cc)}const k=(+PS.lum||100)/100;b.push(Math.round(c[0]*k),Math.round(c[1]*k),Math.round(c[2]*k))}
  gcWrite(b);
 }
 function gcMsg(t,c){GC.msg=t;GC.cls=c||'';renderGC()}
@@ -1188,7 +1238,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function renderGC(){
  gcWake();
  $('gBoard').hidden=!DIRECT||GC.on;$('gcBar').hidden=!GC.on;if(!GC.on)return;
- $('gcName').textContent=GC.dev?.name||'GoChess';$('gcBat').textContent=GC.bat!=null?`Batteri ${GC.bat} %`:'';
+ $('gcName').textContent=GC.dev?.name||'GoChess';$('gcBat').textContent=GC.bat!=null?`Batteri ${GC.bat} %${GC.bat<=15?' – lad snart':''}`:'';$('gcBat').classList.toggle('lowbat',GC.bat!=null&&GC.bat<=15);$('gcLum').value=String(PS.lum||100);
  $('gcHint').setAttribute('aria-pressed',GC.hint);
  $('gcSt').textContent=GC.cal?'Kalibrering: løft bonden på e2 (hvit kongebonde) og sett den ned igjen.':GC.msg;$('gcSt').className=GC.cal?'warn':GC.cls;
  const st=occ(START);$('gcNew').hidden=!(GC.phys&&same(GC.phys,st)&&!same(occ(cur()),st));
@@ -1232,6 +1282,397 @@ $('gcOff').onclick=()=>{gcWrite([0x32,0,0,0,0,0,0,0,0,0,0,0,1]);GC.q.then(()=>{t
 $('gcHint').onclick=()=>{GC.hint=!GC.hint;try{localStorage.setItem('sjakk:gchint',GC.hint?'1':'0')}catch(e){}GC.ledKey='';gcSoon()};
 $('gcCal').onclick=()=>{GC.cal=!GC.cal;renderGC()};
 $('gcNew').onclick=()=>{stopAll();newGame(START,'Brett '+new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'}));update()};
+/* ---------- spill og trening: Stockfish-motstander, oppgaver, åpninger, sjakkur, gjennomgang, Lichess, chess.com ---------- */
+const OPEN=[
+ ['Italiensk parti','w','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O'],
+ ['Spansk parti','w','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O'],
+ ['Dronninggambit','w','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6'],
+ ['Londonsystemet','w','d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3'],
+ ['Siciliansk Najdorf','b','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6'],
+ ['Fransk forsvar','b','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7'],
+ ['Caro-Kann','b','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7'],
+ ['Skandinavisk','b','e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5'],
+ ['Kongeindisk','b','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7']];
+const FAMOUS=[
+ ['Operapartiet','Paul Morphy','Hertugen av Braunschweig og grev Isouard','Paris 1858','1-0','e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#'],
+ ['Det udødelige partiet','Adolf Anderssen','Lionel Kieseritzky','London 1851','1-0','e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5 Nh4 Qg5 Nf5 c6 g4 Nf6 Rg1 cxb5 h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6 Nc3 Bc5 Nd5 Qxb2 Bd6 Bxg1 e5 Qxa1+ Ke2 Na6 Nxg7+ Kd8 Qf6+ Nxf6 Be7#'],
+ ['Det eviggrønne partiet','Adolf Anderssen','Jean Dufresne','Berlin 1852','1-0','e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O d3 Qb3 Qf6 e5 Qg6 Re1 Nge7 Ba3 b5 Qxb5 Rb8 Qa4 Bb6 Nbd2 Bb7 Ne4 Qf5 Bxd3 Qh5 Nf6+ gxf6 exf6 Rg8 Rad1 Qxf3 Rxe7+ Nxe7 Qxd7+ Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#']];
+const LV=[null,{s:0,d:1,n:'Nybegynner'},{s:2,d:2,n:'Lett'},{s:4,d:3,n:'Litt øvet'},{s:6,d:5,n:'Middels'},{s:9,d:7,n:'Klubbspiller'},{s:12,d:10,n:'Sterk klubbspiller'},{s:16,d:13,n:'Ekspert'},{s:20,t:1500,n:'Maks'}];
+const THEMES=[['mix','Blanding'],['mateIn1','Matt i 1'],['mateIn2','Matt i 2'],['mateIn3','Matt i 3'],['fork','Gaffel'],['pin','Binding'],['skewer','Spidd'],['discoveredAttack','Avdekket angrep'],['hangingPiece','Ubeskyttet brikke'],['sacrifice','Offer'],['endgame','Sluttspill'],['opening','Åpning']];
+const DIFFS=[['easiest','Veldig lett'],['easier','Lett'],['normal','Normal'],['harder','Vanskelig'],['hardest','Veldig vanskelig']];
+const TCS=[[5,0],[10,0],[10,5],[15,10],[30,0]];
+const LITC=[[10,0],[10,5],[15,10],[30,0],[30,20]];
+let PS={lvl:3,color:'w',hide:true,warn:true,theme:'mix',diff:'easier',tc:'10+0',rv:'both',op:0,speak:false,lum:100,cc:'',litc:'15+10',lirated:false,liai:3,licolor:'random',lifriend:''};
+try{Object.assign(PS,JSON.parse(localStorage.getItem('sjakk:play')||'{}'))}catch(e){}
+const psave=()=>{try{localStorage.setItem('sjakk:play',JSON.stringify(PS))}catch(e){}};
+let PZ={solved:0,failed:0,streak:0};try{Object.assign(PZ,JSON.parse(localStorage.getItem('sjakk:pz')||'{}'))}catch(e){}
+const PL={tab:null,msg:'',cls:'',bad:null,hint:{fen:'',lvl:0},last:{id:null,n:0,u:''},busy:'',cc:null,ccErr:''};
+const MODE=()=>curGame()?.mode||null;
+const over=m=>!!(m&&m.over);
+function blindNow(){const m=MODE();if(!m)return false;if(m.t==='online')return !m.over;if(m.t==='puzzle')return !m.done;if(m.t==='review')return false;return !!m.hide&&!m.over}
+const noEngine=()=>{const m=MODE();return !!(m&&m.t==='online'&&!m.over)};
+const colN=c=>c==='w'?'hvit':'svart';
+const uciOf=m=>m.uci||m.from+m.to;
+function pmsg(t,c){PL.msg=t;PL.cls=c||'';PL.at=Date.now();renderPlay()}
+function pReject(from,to,msg){const c=new Chess(cur()),m=c.move({from,to,promotion:'q'});PL.bad=m?{fen:cur(),after:c.fen(),from,to,msg}:null;pmsg(msg,'bad');gcSoon();return false}
+
+/* ---------- motoren som motstander ---------- */
+const AI={w:null,st:'off',fen:null,lvl:0,want:null,t0:0};
+function aiStart(){if(AI.w||!ENG)return;try{AI.w=newWorker();AI.st='loading';AI.w.onmessage=e=>aiLine(String(e.data));AI.w.onerror=()=>{AI.st='dead'};AI.w.postMessage('uci')}catch(e){AI.st='dead'}}
+function aiLine(l){
+ if(l==='uciok'){AI.w.postMessage('isready');return}
+ if(l==='readyok'){AI.st='idle';aiKick();return}
+ if(l.startsWith('bestmove')){const u=l.split(' ')[1],f=AI.fen;AI.st='idle';AI.fen=null;
+  const g=curGame(),m=g?.mode;
+  if(m&&m.t==='ai'&&!m.over&&f===cur()&&u&&u!=='(none)'){const wait=Math.max(0,700-(Date.now()-AI.t0));setTimeout(()=>{if(cur()!==f||MODE()!==m)return;if(play(u.slice(0,2),u.slice(2,4),u[4])){PL.bad=null;PL.hint={fen:'',lvl:0};update()}},wait)}
+  aiKick();return}
+}
+function aiKick(){if(!AI.w){aiStart();if(!AI.w)setTimeout(aiKick,500);return}if(AI.st!=='idle'||!AI.want)return;
+ const{fen,lvl}=AI.want;AI.want=null;const L=LV[lvl]||LV[3];AI.fen=fen;AI.st='busy';AI.t0=Date.now();
+ if(AI.lvl!==lvl){AI.lvl=lvl;AI.w.postMessage('setoption name Skill Level value '+L.s)}
+ AI.w.postMessage('position fen '+fen);AI.w.postMessage(L.t?'go movetime '+L.t:'go depth '+L.d)}
+function aiAsk(fen,lvl){if(AI.fen===fen||AI.want?.fen===fen)return;AI.want={fen,lvl};aiKick()}
+
+/* ---------- etter hvert trekk ---------- */
+function pAfter(){
+ const g=curGame(),n=S.moves.length,u=n?uciOf(S.moves[n-1]):'',L=PL.last;
+ if(g&&L.id===g.id&&n===L.n+1&&S.idx===n&&(n<2||uciOf(S.moves[n-2])===L.u))onAppend(g,S.moves[n-1]);
+ if(L.id!==g?.id){PL.msg='';PL.bad=null}
+ PL.last={id:g?.id,n,u};
+ if(PL.hint.fen&&PL.hint.fen!==cur())PL.hint={fen:'',lvl:0};
+ if(PL.bad&&PL.bad.fen!==cur())PL.bad=null;
+ pTick();renderPlay();
+}
+function onAppend(g,m){
+ const md=g.mode;
+ if(PL.msg&&Date.now()-(PL.at||0)>400&&PL.cls!=='bad'){PL.msg=''}
+ if(PS.speak)speak(m.san);
+ if(md&&md.t==='clock'&&!md.over){const now=Date.now(),mover=turn(m.fen)==='w'?'b':'w';
+  if(md.run===mover){md[mover]-=now-md.at;md[mover]+=md.inc*1000}md.run=mover==='w'?'b':'w';md.at=now;save()}
+}
+function result(fen){let g;try{g=new Chess(fen)}catch(e){return ''}if(!g.game_over())return '';
+ if(g.in_checkmate())return turn(fen)==='w'?'0-1 · svart satte matt':'1-0 · hvit satte matt';
+ return '½-½ · '+(g.in_stalemate()?'patt':g.in_threefold_repetition()?'tre ganger samme stilling':g.insufficient_material()?'for lite materiell':'remis')}
+function pTick(){
+ const g=curGame(),m=g?.mode;if(!m)return;
+ const end=S.idx===S.moves.length,fen=cur();
+ if((m.t==='ai'||m.t==='clock'||m.t==='open')&&!m.over&&end){const r=result(fen);if(r){m.over=r;save();renderPlay();render();analyze()}}
+ if(m.t==='ai'&&!m.over&&end&&!m.pend&&turn(fen)!==m.color){
+  const k=S.idx;
+  if(m.warn&&k>0&&m.ack!==k&&turn(posAt(k-1))===m.color){
+   const a=getEval(posAt(k-1)),b=getEval(fen);
+   if(!a||!b||a.d<8||b.d<8){if(need(posAt(k-1))&&!H.pri.includes(posAt(k-1))){H.pri.unshift(posAt(k-1));hkick()}return}
+   const q=quality(k);if(q&&(q[2]==='q3'||q[2]==='q4')){m.pend=k;save();pmsg(`${q[1]}: ${NS(S.moves[k-1].san)}. Sett brikken tilbake eller trykk «Angre» for å prøve igjen, eller «Fortsett».`,'bad');gcSoon();return}
+   m.ack=k}
+  aiAsk(fen,m.lvl)}
+ if(m.t==='review'&&S.idx<S.moves.length&&m.side!=='both'&&turn(fen)!==m.side&&!PL.busy){
+  const synced=!GC.on||(GC.phys&&same(GC.phys,occ(fen)));
+  if(synced){PL.busy='rv';setTimeout(()=>{PL.busy='';if(MODE()===m&&cur()===fen&&S.idx<S.moves.length){S.idx++;update()}},900)}}
+}
+function pUndo(n){const m=MODE();n=Math.min(n,S.idx);if(!n)return;S.moves=S.moves.slice(0,S.idx-n);S.idx-=n;if(m){m.pend=0;m.ack=0;if(m.over&&m.t!=='online'&&m.t!=='puzzle')m.over=''}PL.bad=null;AI.want=null;pmsg('Trekket er angret.');update()}
+const legalUci=(fen,from,to)=>{try{const c=new Chess(fen),x=c.move({from,to,promotion:'q'});return x?{c,x,u:from+to+(x.promotion||'')}:null}catch(e){return null}};
+
+/* kalles fra userMove før trekket spilles. undefined = vanlig trekk */
+function pUser(from,to){
+ const g=curGame(),m=g?.mode;if(!m)return undefined;
+ const fen=cur(),end=S.idx===S.moves.length,lu=legalUci(fen,from,to);if(!lu)return undefined;
+ if(m.t==='ai'&&!m.over){if(!end)return pReject(from,to,'Gå til siste trekk før du spiller videre.');
+  if(m.pend)return pReject(from,to,'Angre eller fortsett først.');
+  if(turn(fen)!==m.color)return pReject(from,to,'Vent – det er Stockfish sitt trekk.');return undefined}
+ if(m.t==='clock'&&!m.over){if(!end)return pReject(from,to,'Gå til siste trekk først.');if(m.run===null&&!S.moves.length){m.run=turn(fen);m.at=Date.now()}return undefined}
+ if(m.t==='puzzle'&&!m.done){
+  if(!end)return pReject(from,to,'Gå til siste trekk først.');
+  const want=m.sol[m.step],ok=lu.u===want||(lu.u.slice(0,4)===want.slice(0,4)&&!want[4])||(m.step===m.sol.length-1&&lu.c.in_checkmate());
+  if(!ok){m.fails=(m.fails||0)+1;if(m.fails===1){PZ.failed++;PZ.streak=0;localStorage.setItem('sjakk:pz',JSON.stringify(PZ))}save();return pReject(from,to,`${NS(lu.x.san)} er ikke riktig. Sett brikken tilbake og prøv igjen.`)}
+  play(from,to,lu.u.slice(0,4)===want.slice(0,4)?want[4]:undefined);m.step++;
+  if(m.step>=m.sol.length||lu.c.in_checkmate()){m.done=true;if(!m.fails){PZ.solved++;PZ.streak++}localStorage.setItem('sjakk:pz',JSON.stringify(PZ));pmsg(m.fails?'Løst, men med feil underveis. Prøv en ny!':'Riktig – oppgaven er løst!','ok')}
+  else{pmsg('Riktig! Motstanderen svarer…','ok');const f=cur();setTimeout(()=>{if(MODE()!==m||cur()!==f)return;const u=m.sol[m.step];if(play(u.slice(0,2),u.slice(2,4),u[4])){m.step++;pmsg('Riktig! Finn neste trekk.','ok');update()}},650)}
+  return 'move'}
+ if(m.t==='open'&&!m.done){
+  if(!end)return pReject(from,to,'Gå til siste trekk først.');
+  if(S.idx>=m.line.length){m.done=true;return undefined}
+  if(turn(fen)!==m.color)return pReject(from,to,'Vent på motstanderens trekk.');
+  const want=m.line[S.idx];if(lu.u!==want){m.err=(m.err||0)+1;save();const w=new Chess(fen).move(mv(want));return pReject(from,to,`${NS(lu.x.san)} er ikke i ${m.name}. Sett brikken tilbake. (Hint gir riktig trekk.)`)}
+  play(from,to);
+  if(S.idx>=m.line.length){m.done=true;pmsg(`Linjen er ferdig${m.err?` – ${m.err} feil underveis`:' uten feil'}! Øv igjen eller spill videre mot Stockfish.`,'ok')}
+  else{pmsg('Riktig!','ok');const f=cur();setTimeout(()=>{if(MODE()!==m||cur()!==f)return;const u=m.line[S.idx];if(play(u.slice(0,2),u.slice(2,4),u[4])){if(S.idx>=m.line.length){m.done=true;pmsg(`Linjen er ferdig${m.err?` – ${m.err} feil underveis`:' uten feil'}!`,'ok')}update()}},650)}
+  return 'move'}
+ if(m.t==='review'&&S.idx<S.moves.length){
+  const want=S.moves[S.idx];
+  if(lu.u.slice(0,4)===uciOf(want).slice(0,4)){S.idx++;m.ok=(m.ok||0)+1;pmsg(`Riktig: ${NS(want.san)}!`,'ok');return 'move'}
+  m.bad=(m.bad||0)+1;save();return pReject(from,to,`I partiet ble det ikke ${NS(lu.x.san)}. Sett brikken tilbake og prøv igjen, eller trykk ▶ for å se trekket.`)}
+ if(m.t==='online'&&!m.over){
+  if(!end)return pReject(from,to,'Gå til siste trekk før du spiller.');
+  if(turn(fen)!==m.color)return pReject(from,to,'Vent på motstanderen.');
+  play(from,to);liMove(g,lu.u);return 'move'}
+ return undefined;
+}
+
+/* ---------- opplesning ---------- */
+const PCN={K:'konge',Q:'dronning',R:'tårn',B:'løper',N:'springer'};
+function say2(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(san){if(!('speechSynthesis' in window)||!san)return;let t;
+ if(san.startsWith('O-O-O'))t='lang rokade';else if(san.startsWith('O-O'))t='kort rokade';
+ else{const p=PCN[san[0]]||'bonde',x=/x/.test(san),sq=(san.match(/[a-h][1-8]/g)||[]).pop()||'',pr=/=([QRBN])/.exec(san);
+  t=`${p} ${x?'slår på':'til'} ${sq[0]||''} ${sq[1]||''}${pr?', blir '+PCN[pr[1]]:''}`}
+ if(san.includes('#'))t+=', sjakkmatt';else if(san.includes('+'))t+=', sjakk';say2(t)}
+
+/* ---------- PGN og deling ---------- */
+function toPGN(g){const s=g.S,m=g.mode||{},bl=turn(s.root)==='b',fm=+s.root.split(' ')[5]||1;
+ const res=/^1-0|^0-1|^½-½/.test(m.over||'')?(m.over.startsWith('½')?'1/2-1/2':m.over.slice(0,3)):'*';
+ const d=new Date(),tags={Event:g.name,Site:'SjakkOla',Date:`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,White:m.white||'?',Black:m.black||'?',Result:res};
+ if(s.root!==START){tags.SetUp='1';tags.FEN=s.root}
+ let body='';s.moves.forEach((x,k)=>{const ply=k+(bl?1:0);if(ply%2===0)body+=`${fm+ply/2}. `;else if(k===0)body+=`${fm}... `;body+=x.san+' '});
+ return Object.entries(tags).map(([k,v])=>`[${k} "${String(v).replace(/"/g,"'")}"]`).join('\n')+'\n\n'+(body+res).trim()+'\n'}
+async function sharePGN(){const g=curGame();if(!g)return;const t=toPGN(g),fn=(g.name||'parti').replace(/[^\wæøåÆØÅ -]/g,'').trim()+'.pgn';
+ try{if(navigator.canShare?.({files:[new File([t],fn,{type:'application/x-chess-pgn'})]})){await navigator.share({files:[new File([t],fn,{type:'application/x-chess-pgn'})],title:g.name});return}}catch(e){if(e?.name==='AbortError')return}
+ dl(t,fn,'application/x-chess-pgn')}
+function dl(t,fn,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function toLichess(){const g=curGame();if(!g||!g.S.moves.length){pmsg('Spillet har ingen trekk å analysere.','warn');return}
+ pmsg('Sender partiet til Lichess…');
+ try{const r=await fetch('https://lichess.org/api/import',{method:'POST',body:new URLSearchParams({pgn:toPGN(g)})});const j=await r.json();if(!r.ok||!j.url)throw 0;open(j.url,'_blank');pmsg('Partiet er åpnet i Lichess-analysen.','ok')}
+ catch(e){pmsg('Fikk ikke sendt partiet til Lichess. Sjekk nettet, eller bruk «Lagre PGN».','bad')}}
+function backup(){syncOut();dl(JSON.stringify({sjakkola:1,G}),`sjakkola-partier-${new Date().toISOString().slice(0,10)}.json`,'application/json')}
+function restore(file){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result),list=(d.G?.games||[]).map(clean).filter(Boolean);if(!list.length)throw 0;
+ let n=0;for(const x of list){if(G.games.some(y=>y.id===x.id))x.id=gid();G.games.push(x);n++}save();pmsg(`${n} spill er hentet inn fra filen.`,'ok')}catch(e){pmsg('Filen kunne ikke leses som en SjakkOla-sikkerhetskopi.','bad')}};rd.readAsText(file)}
+
+/* ---------- start av moduser ---------- */
+function startAI(){const c=PS.color==='random'?(Math.random()<.5?'w':'b'):PS.color;
+ const g=newGame(START,`Mot Stockfish nivå ${PS.lvl}`);g.mode={t:'ai',color:c,lvl:+PS.lvl,hide:PS.hide,warn:PS.warn,white:c==='w'?'Deg':'Stockfish nivå '+PS.lvl,black:c==='b'?'Deg':'Stockfish nivå '+PS.lvl};
+ S.flip=c==='b';AI.w?.postMessage('ucinewgame');PL.tab=null;pmsg(c==='w'?'Du har hvit. Gjør første trekk.':'Du har svart. Stockfish begynner.');update()}
+function startClock(){const[a,b]=PS.tc.split('+').map(Number);const g=newGame(START,`Parti ${a}+${b}`);
+ g.mode={t:'clock',min:a,inc:b,w:a*60000,b:a*60000,run:null,at:0,hide:PS.hide,white:'Hvit',black:'Svart'};PL.tab=null;pmsg('Klokka starter når hvit har gjort første trekk.');update()}
+async function startPuzzle(){
+ PL.busy='pz';pmsg('Henter oppgave fra Lichess…');
+ try{const r=await fetch(`https://lichess.org/api/puzzle/next?angle=${encodeURIComponent(PS.theme)}&difficulty=${encodeURIComponent(PS.diff)}`,{cache:'no-store'});if(!r.ok)throw{s:r.status};
+  const d=await r.json(),c=new Chess(),sans=String(d.game?.pgn||'').split(/\s+/).filter(Boolean);const ms=[];
+  for(const s of sans){const x=c.move(s,{sloppy:true});if(!x)throw{s:'pgn'};ms.push({from:x.from,to:x.to,san:x.san,fen:c.fen(),uci:x.from+x.to+(x.promotion||'')})}
+  if(!ms.length||!Array.isArray(d.puzzle?.solution))throw{s:'data'};
+  const root=ms.length>1?ms[ms.length-2].fen:START,last=ms[ms.length-1],me=turn(last.fen);
+  const g=newGame(root,`Oppgave ${d.puzzle.rating||''}`.trim());S.moves=[last];S.idx=1;S.flip=me==='b';
+  g.mode={t:'puzzle',id:String(d.puzzle.id),rating:d.puzzle.rating,themes:(d.puzzle.themes||[]).slice(0,6),sol:d.puzzle.solution.map(String),step:0,color:me,fails:0,white:'',black:''};
+  PL.tab=null;pmsg(`${me==='w'?'Hvit':'Svart'} i trekk – finn det beste trekket.`);update()}
+ catch(e){pmsg(e?.s===429?'Lichess ber oss vente litt. Prøv igjen om et minutt.':'Fikk ikke hentet oppgave. Oppgaver krever nett.','bad')}
+ finally{PL.busy='';renderPlay()}}
+function startOpen(i,c){const o=OPEN[i];if(!o)return;const ch=new Chess(),line=o[2].split(' ').map(s=>{const x=ch.move(s);return x.from+x.to+(x.promotion||'')});
+ const g=newGame(START,o[0]);g.mode={t:'open',name:o[0],line,color:c||o[1],err:0,hide:true,white:'',black:''};S.flip=(c||o[1])==='b';PL.tab=null;
+ pmsg(`Øv på ${o[0]} som ${colN(c||o[1])}. ${(c||o[1])==='w'?'Gjør første trekk.':'Motstanderen begynner.'}`);update();if((c||o[1])==='b')openReply()}
+function openReply(){const m=MODE();if(!m||m.t!=='open'||m.done)return;if(turn(cur())===m.color||S.idx>=m.line.length)return;const f=cur();
+ setTimeout(()=>{if(MODE()!==m||cur()!==f)return;const u=m.line[S.idx];if(play(u.slice(0,2),u.slice(2,4),u[4]))update()},650)}
+function startReview(src){const g=curGame();
+ if(src==='this'){if(!g||!S.moves.length){pmsg('Dette spillet har ingen trekk å gå gjennom. Velg et kjent parti eller hent et fra chess.com/Lichess.','warn');return}
+  g.mode={t:'review',side:PS.rv,ok:0,bad:0,white:g.mode?.white||'',black:g.mode?.black||''};S.idx=0}
+ else{const f=FAMOUS[+src];if(!f)return;const p=parsePGN(f[5]);const n=newGame(START,f[0]);S.moves=p.moves;S.idx=0;n.mode={t:'review',side:PS.rv,ok:0,bad:0,white:f[1],black:f[2],info:f[3]}}
+ PL.tab=null;pmsg(PS.rv==='both'?'Gjett hvert trekk i partiet. Spill det på brettet.':`Gjett trekkene til ${colN(PS.rv)}. Motstanderens trekk vises automatisk.`);update()}
+function endMode(){const g=curGame();if(!g?.mode)return;const m=g.mode;if(m.t==='online'&&!m.over){pmsg('Avslutt partiet på Lichess først (gi opp eller avbryt).','warn');return}
+ delete g.mode;PL.msg='';PL.bad=null;update()}
+
+/* ---------- Lichess: innlogging (OAuth PKCE) og spill via Board API ---------- */
+const LI={tok:null,user:null,ev:null,seek:null,games:new Map(),chal:[],err:'',wait:''};
+const APPURL=location.origin+location.pathname;
+try{const x=JSON.parse(localStorage.getItem('sjakk:li')||'null');if(x&&x.tok&&(!x.exp||x.exp>Date.now())){LI.tok=x.tok;LI.user=x.user}}catch(e){}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function liLogin(){const v=b64u(crypto.getRandomValues(new Uint8Array(32))),st=b64u(crypto.getRandomValues(new Uint8Array(12)));
+ const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));sessionStorage.setItem('sjakk:pkce',JSON.stringify({v,st}));localStorage.setItem('sjakk:pkce',JSON.stringify({v,st}));
+ location.href='https://lichess.org/oauth?'+new URLSearchParams({response_type:'code',client_id:'sjakkola',redirect_uri:APPURL,code_challenge_method:'S256',code_challenge:ch,scope:'board:play',state:st})}
+async function liCallback(){const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;history.replaceState(null,'',APPURL);
+ if(q.has('error')){LI.err='Innloggingen ble avbrutt.';return}
+ let k=null;try{k=JSON.parse(sessionStorage.getItem('sjakk:pkce')||localStorage.getItem('sjakk:pkce')||'null')}catch(e){}localStorage.removeItem('sjakk:pkce');
+ if(!k||k.st!==q.get('state')){LI.err='Innloggingen kunne ikke bekreftes. Prøv igjen.';return}
+ try{const r=await fetch('https://lichess.org/api/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',code:q.get('code'),code_verifier:k.v,redirect_uri:APPURL,client_id:'sjakkola'})});
+  const j=await r.json();if(!r.ok||!j.access_token)throw 0;LI.tok=j.access_token;
+  const a=await liApi('/api/account');LI.user=a.username;localStorage.setItem('sjakk:li',JSON.stringify({tok:LI.tok,user:LI.user,exp:Date.now()+(j.expires_in||3e7)*1000}));PL.tab='li'}
+ catch(e){LI.err='Fikk ikke logget inn på Lichess.';LI.tok=null}}
+async function liApi(path,opt={}){const r=await fetch('https://lichess.org'+path,{...opt,headers:{Authorization:'Bearer '+LI.tok,...(opt.headers||{})}});
+ if(r.status===401){liLogout(true);throw{code:'auth'}}const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw{code:'http',status:r.status,msg:j?.error?(typeof j.error==='string'?j.error:JSON.stringify(j.error)):t.slice(0,120)};return j}
+async function liStream(path,onObj,ctl,opt={}){const r=await fetch('https://lichess.org'+path,{...opt,signal:ctl.signal,headers:{Authorization:'Bearer '+LI.tok,...(opt.headers||{})}});
+ if(r.status===401){liLogout(true);throw{code:'auth'}}if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw{code:'http',status:r.status,msg:typeof m==='string'?m:JSON.stringify(m)}}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l){let o=null;try{o=JSON.parse(l)}catch(e){}if(o)onObj(o)}}}}
+function liLogout(expired){try{if(LI.tok&&!expired)fetch('https://lichess.org/api/token',{method:'DELETE',headers:{Authorization:'Bearer '+LI.tok}})}catch(e){}
+ LI.tok=null;LI.user=null;LI.ev?.abort();LI.ev=null;LI.seek?.abort();LI.seek=null;localStorage.removeItem('sjakk:li');if(expired)LI.err='Lichess-innloggingen er utløpt. Logg inn på nytt.';renderPlay()}
+let evBack=3000;
+function liEvents(){if(!LI.tok||LI.ev||document.hidden)return;const ctl=new AbortController();LI.ev=ctl;
+ liStream('/api/stream/event',o=>{evBack=3000;
+  if(o.type==='gameStart'&&o.game)liJoin(o.game);
+  else if(o.type==='challenge'&&o.challenge&&o.challenge.destUser?.id===LI.user?.toLowerCase()){LI.chal=[o.challenge,...LI.chal.filter(c=>c.id!==o.challenge.id)].slice(0,3);renderPlay()}
+  else if(/^challenge(Canceled|Declined)$/.test(o.type)){LI.chal=LI.chal.filter(c=>c.id!==o.challenge?.id);if(o.type==='challengeDeclined'&&LI.wait){LI.wait='';pmsg('Utfordringen ble avslått.','warn')}renderPlay()}
+ },ctl).catch(()=>{}).finally(()=>{if(LI.ev===ctl){LI.ev=null;if(LI.tok){setTimeout(liEvents,evBack);evBack=Math.min(evBack*2,60000)}}})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){liEvents();liResume()}});
+function liJoin(x){const id=x.gameId||x.id;if(!/^[A-Za-z0-9]{8}$/.test(id))return;LI.seek?.abort();LI.seek=null;LI.wait='';
+ let g=G.games.find(y=>y.mode?.t==='online'&&y.mode.id===id);
+ if(!g){g=newGame(START,`Lichess: ${x.opponent?.username||'motstander'}`.slice(0,60));g.mode={t:'online',id,color:x.color==='black'?'b':'w',ucis:'',white:'',black:'',wt:0,bt:0,at:0,over:''};S.flip=g.mode.color==='b';PL.tab=null;update()}
+ else if(g.id!==G.active)switchTo(g.id);
+ liGame(g)}
+function liResume(){for(const g of G.games)if(g.mode?.t==='online'&&!g.mode.over&&LI.tok)liGame(g)}
+function liGame(g){const m=g.mode;if(LI.games.has(m.id))return;const ctl=new AbortController();LI.games.set(m.id,ctl);
+ liStream(`/api/board/game/stream/${m.id}`,o=>{
+  if(o.type==='gameFull'){const nm=p=>p?(p.title?p.title+' ':'')+(p.name||p.id||(p.aiLevel?'Lichess AI nivå '+p.aiLevel:'?'))+(p.rating?` (${p.rating})`:''):'?';
+   m.white=nm(o.white);m.black=nm(o.black);if(LI.user){const me=LI.user.toLowerCase();if(o.white?.id===me)m.color='w';else if(o.black?.id===me)m.color='b';g.S.flip=m.color==='b'}m.root=o.initialFen&&o.initialFen!=='startpos'?o.initialFen:START;m.rated=!!o.rated;liState(g,o.state)}
+  else if(o.type==='gameState')liState(g,o);
+  else if(o.type==='opponentGone'){m.gone=!!o.gone;m.claimIn=o.claimWinInSeconds||0;renderPlay()}
+ },ctl).catch(e=>{if(e?.code==='http'&&e.status===404){m.over=m.over||'Partiet finnes ikke lenger.';save()}}).finally(()=>{if(LI.games.get(m.id)===ctl){LI.games.delete(m.id);if(!m.over&&LI.tok&&!document.hidden)setTimeout(()=>liGame(g),3000)}})}
+function liState(g,st){const m=g.mode;if(!st)return;const root=m.root||START,u=String(st.moves||'').trim();
+ if(u!==m.ucis){const list=u?u.split(' '):[];const local=g.S.root===root?g.S.moves.map(uciOf):[];
+  let ok=list.length>=local.length&&local.every((x,i)=>x===list[i]);
+  if(!ok||g.S.root!==root){g.S.root=root;g.S.moves=[];}
+  const c=new Chess(g.S.root);for(const x of g.S.moves)c.move(mv(uciOf(x)));
+  for(let i=g.S.moves.length;i<list.length;i++){const y=c.move(mv(list[i]));if(!y)break;g.S.moves.push({from:y.from,to:y.to,san:y.san,fen:c.fen(),uci:list[i]})}
+  if(g.S.moves.length>list.length)g.S.moves=g.S.moves.slice(0,list.length);
+  g.S.idx=g.S.moves.length;m.ucis=u}
+ m.wt=st.wtime||0;m.bt=st.btime||0;m.at=Date.now();m.inc=(st.winc||0)/1000;
+ m.draw=(m.color==='w'?st.bdraw:st.wdraw)?'offer':'';
+ if(st.status&&st.status!=='started'&&st.status!=='created'){const W={mate:'sjakkmatt',resign:'oppgitt',outoftime:'tiden ute',timeout:'motstanderen forlot partiet',draw:'remis',stalemate:'patt',aborted:'avbrutt',noStart:'ikke startet',cheat:'avbrutt av Lichess',variantEnd:'slutt'}[st.status]||st.status;
+  m.over=(st.winner?(st.winner==='white'?'1-0':'0-1'):st.status==='aborted'||st.status==='noStart'?'–':'½-½')+' · '+W+(st.winner?` · ${st.winner===(m.color==='w'?'white':'black')?'du vant':'du tapte'}`:'');}
+ if(g.id===G.active){S=g.S;update()}else save()}
+async function liMove(g,u){const m=g.mode;try{await liApi(`/api/board/game/${m.id}/move/${u}`,{method:'POST'})}
+ catch(e){pmsg('Lichess godtok ikke trekket'+(e?.msg?': '+e.msg:'.')+' Stillingen hentes på nytt.','bad');const k=m.ucis;m.ucis='#';liState(g,{moves:k,wtime:m.wt,btime:m.bt,status:'started'})}}
+async function liAct(a){const g=curGame(),m=g?.mode;if(!m||m.t!=='online')return;
+ const path={resign:'resign',abort:'abort',draw:'draw/yes',nodraw:'draw/no',claim:'claim-victory'}[a];
+ try{await liApi(`/api/board/game/${m.id}/${path}`,{method:'POST'});if(a==='draw')pmsg('Remis er tilbudt.','ok')}catch(e){pmsg('Lichess: '+(e?.msg||'handlingen feilet'),'bad')}}
+const tcSplit=s=>s.split('+').map(Number);
+async function liSeek(){if(!LI.tok)return;liEvents();const[t,i]=tcSplit(PS.litc);const ctl=new AbortController();LI.seek?.abort();LI.seek=ctl;LI.wait='Søker etter motstander…';renderPlay();
+ const body=new URLSearchParams({time:t,increment:i,rated:PS.lirated?'true':'false'});if(PS.licolor!=='random')body.set('color',PS.licolor);
+ try{await liStream('/api/board/seek',()=>{},ctl,{method:'POST',body})}catch(e){if(e?.name!=='AbortError'&&e?.code)pmsg('Lichess: '+(e.msg||'søket feilet'),'bad')}
+ finally{if(LI.seek===ctl){LI.seek=null;LI.wait='';renderPlay()}}}
+async function liAI(){if(!LI.tok)return;liEvents();const[t,i]=tcSplit(PS.litc);LI.wait='Starter parti mot Lichess AI…';renderPlay();
+ const body=new URLSearchParams({level:PS.liai,'clock.limit':t*60,'clock.increment':i});if(PS.licolor!=='random')body.set('color',PS.licolor);
+ try{const j=await liApi('/api/challenge/ai',{method:'POST',body});liJoin({gameId:j.id,color:j.player||(j.white?.aiLevel?'black':'white'),opponent:{username:'Lichess AI nivå '+PS.liai}})}
+ catch(e){pmsg('Lichess: '+(e?.msg||'fikk ikke startet partiet'),'bad')}finally{LI.wait='';renderPlay()}}
+async function liFriend(){const u=PS.lifriend.trim();if(!LI.tok||!/^[\w-]{2,30}$/.test(u)){pmsg('Skriv inn et gyldig Lichess-brukernavn.','warn');return}liEvents();
+ const[t,i]=tcSplit(PS.litc);const body=new URLSearchParams({rated:PS.lirated?'true':'false','clock.limit':t*60,'clock.increment':i});if(PS.licolor!=='random')body.set('color',PS.licolor);
+ try{const j=await liApi('/api/challenge/'+encodeURIComponent(u),{method:'POST',body});LI.wait=`Venter på at ${u} godtar utfordringen…`;LI.chalOut=j.id||j.challenge?.id;renderPlay()}
+ catch(e){pmsg('Lichess: '+(e?.msg||'utfordringen feilet'),'bad')}}
+async function liAnswer(id,yes){try{await liApi(`/api/challenge/${id}/${yes?'accept':'decline'}`,{method:'POST'})}catch(e){pmsg('Lichess: '+(e?.msg||'feilet'),'bad')}LI.chal=LI.chal.filter(c=>c.id!==id);renderPlay()}
+
+/* ---------- chess.com: hent egne partier (bare lesing – chess.com tillater ikke spill fra andre apper) ---------- */
+async function ccLoad(){const u=PS.cc.trim().toLowerCase();if(!/^[\w-]{2,40}$/.test(u)){PL.ccErr='Skriv inn et chess.com-brukernavn.';renderPlay();return}
+ PL.busy='cc';PL.ccErr='';renderPlay();
+ try{const base='https://api.chess.com/pub/player/'+encodeURIComponent(u);
+  const [ar,st]=await Promise.all([fetch(base+'/games/archives').then(r=>{if(r.status===404)throw{nf:1};if(!r.ok)throw 0;return r.json()}),fetch(base+'/stats').then(r=>r.ok?r.json():null).catch(()=>null)]);
+  const urls=(ar.archives||[]).slice(-2).reverse();let games=[];
+  for(const x of urls){const j=await fetch(x).then(r=>r.ok?r.json():{games:[]});games=games.concat((j.games||[]).filter(y=>y.rules==='chess'&&y.pgn).reverse());if(games.length>=25)break}
+  PL.cc={user:u,games:games.slice(0,25),stats:st}}
+ catch(e){PL.ccErr=e?.nf?'Fant ingen chess.com-bruker med det navnet.':'Fikk ikke hentet fra chess.com. Sjekk nettet og prøv igjen.';PL.cc=null}
+ finally{PL.busy='';renderPlay()}}
+function ccOpen(i){const x=PL.cc?.games?.[i];if(!x)return;const p=parsePGN(x.pgn);if(!p.moves.length){pmsg('Partiet hadde ingen trekk.','warn');return}
+ const g=newGame(p.root,`chess.com: ${lastName(x.white?.username)} – ${lastName(x.black?.username)}`.slice(0,60));S.moves=p.moves;S.idx=p.moves.length;
+ g.cc={url:/^https:\/\/www\.chess\.com\//.test(x.url||'')?x.url:''};PL.tab=null;pmsg('Partiet er hentet. Trykk «Gjennomgang» for å gjette trekkene på brettet.','ok');update()}
+
+/* ---------- visning ---------- */
+const fmtC=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m>=60?`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`:`${m}:${String(s%60).padStart(2,'0')}`+(ms<10000?'.'+Math.floor(ms%1000/100):'')};
+function clockNow(m){if(m.t==='clock'){const w=m.w-(m.run==='w'&&!m.over?Date.now()-m.at:0),b=m.b-(m.run==='b'&&!m.over?Date.now()-m.at:0);return{w,b,run:m.over?null:m.run}}
+ const side=turn(cur()),el=m.over||!S.moves.length?0:Date.now()-m.at;return{w:m.wt-(side==='w'?el:0),b:m.bt-(side==='b'?el:0),run:m.over||S.moves.length<2?null:side}}
+function clocksHTML(m){const c=clockNow(m),top=S.flip?'w':'b',bot=S.flip?'b':'w';
+ const one=s=>`<div class="pclk${c.run===s?' on':''}${c[s]<20000?' low':''}" data-clk="${s}"><span>${esc(s==='w'?(m.white||'Hvit'):(m.black||'Svart'))}</span><b>${fmtC(c[s])}</b></div>`;
+ return `<div class="pclks">${one(top)}${one(bot)}</div>`}
+setInterval(()=>{const m=MODE();if(!m||(m.t!=='clock'&&m.t!=='online'))return;const c=clockNow(m);
+ document.querySelectorAll('[data-clk]').forEach(el=>{const s=el.dataset.clk;el.querySelector('b').textContent=fmtC(c[s]);el.classList.toggle('on',c.run===s);el.classList.toggle('low',c[s]<20000)});
+ if(m.t==='clock'&&!m.over&&c.run&&c[c.run]<=0){m[c.run]=0;m.over=(c.run==='w'?'0-1':'1-0')+` · tiden gikk ut for ${colN(c.run)}`;save();renderPlay();render();analyze();if(PS.speak)say2('Tiden er ute')}},200);
+const opt=(list,v)=>list.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
+function setupHTML(t){
+ if(t==='ai')return `<div class="pgrid"><label>Nivå<select data-ps="lvl">${opt(LV.slice(1).map((l,i)=>[i+1,`${i+1} – ${l.n}`]),PS.lvl)}</select></label>
+  <label>Du spiller<select data-ps="color">${opt([['w','Hvit'],['b','Svart'],['random','Tilfeldig']],PS.color)}</select></label></div>
+  <div class="row pl"><label class="chk"><input type="checkbox" data-ps="hide"${PS.hide?' checked':''}> Skjul analysen til partiet er ferdig</label><label class="chk"><input type="checkbox" data-ps="warn"${PS.warn?' checked':''}> Varsle ved feiltrekk og la meg angre</label></div>
+  <div class="row pl"><button class="pri" data-act="startAI">Start parti</button></div>`;
+ if(t==='pz')return `<div class="pgrid"><label>Tema<select data-ps="theme">${opt(THEMES,PS.theme)}</select></label><label>Vanskelighet<select data-ps="diff">${opt(DIFFS,PS.diff)}</select></label></div>
+  <div class="row pl"><button class="pri" data-act="startPuzzle"${PL.busy==='pz'?' disabled':''}>Ny oppgave</button><span class="small">Løst ${PZ.solved} · feil ${PZ.failed} · på rad ${PZ.streak}</span></div><p class="small pnote">Oppgavene hentes fra Lichess (krever nett).</p>`;
+ if(t==='op')return `<div class="pgrid"><label>Åpning<select data-ps="op">${opt(OPEN.map((o,i)=>[i,`${o[0]} (${colN(o[1])})`]),PS.op)}</select></label></div>
+  <div class="row pl"><button class="pri" data-act="startOpen">Øv på åpningen</button></div><p class="small pnote">Appen spiller motstanderens trekk. Spiller du noe annet enn linjen, lyser det rødt og du kan prøve igjen.</p>`;
+ if(t==='ck')return `<div class="pgrid"><label>Betenkningstid<select data-ps="tc">${opt(TCS.map(([a,b])=>[a+'+'+b,`${a} min${b?' + '+b+' s per trekk':''}`]),PS.tc)}</select></label></div>
+  <div class="row pl"><label class="chk"><input type="checkbox" data-ps="hide"${PS.hide?' checked':''}> Skjul analysen til partiet er ferdig</label></div><div class="row pl"><button class="pri" data-act="startClock">Start parti med klokke</button></div>`;
+ if(t==='rv')return `<div class="pgrid"><label>Gjett trekkene til<select data-ps="rv">${opt([['both','Begge'],['w','Hvit'],['b','Svart']],PS.rv)}</select></label></div>
+  <div class="row pl"><button class="pri" data-act="rvThis">Gå gjennom dette spillet</button></div>
+  <p class="small pnote">Eller velg et kjent parti:</p><div class="row pl">${FAMOUS.map((f,i)=>`<button data-act="rvFamous" data-i="${i}">${esc(f[0])} (${esc(f[3])})</button>`).join('')}</div>
+  <p class="small pnote">Egne partier: hent fra chess.com, lim inn en Lichess-lenke under «Følg direkte», eller lim inn PGN der.</p>`;
+ if(t==='li'){
+  if(!LI.tok)return `<p class="small pnote">Spill på Lichess med det fysiske brettet. Du logger inn hos Lichess og gir SjakkOla lov til å «spille partier med brett-API». Passordet ditt ser ikke appen.</p>${LI.err?`<p class="status bad">${esc(LI.err)}</p>`:''}<div class="row pl"><button class="pri" data-act="liLogin">Logg inn med Lichess</button></div>`;
+  return `<div class="row pl"><span>Innlogget som <b>${esc(LI.user||'?')}</b></span><button data-act="liLogout">Logg ut</button></div>
+  ${LI.chal.map(c=>`<div class="row pl pchal"><span><b>${esc(c.challenger?.name||'?')}</b> utfordrer deg (${esc(c.timeControl?.show||c.speed||'')})</span><button class="pri" data-act="liYes" data-i="${esc(c.id)}">Godta</button><button data-act="liNo" data-i="${esc(c.id)}">Avslå</button></div>`).join('')}
+  <div class="pgrid"><label>Tid<select data-ps="litc">${opt(LITC.map(([a,b])=>[a+'+'+b,`${a}+${b}`]),PS.litc)}</select></label><label>Farge<select data-ps="licolor">${opt([['random','Tilfeldig'],['white','Hvit'],['black','Svart']],PS.licolor)}</select></label>
+  <label>AI-nivå<select data-ps="liai">${opt([1,2,3,4,5,6,7,8].map(i=>[i,'Nivå '+i]),PS.liai)}</select></label></div>
+  <div class="row pl"><label class="chk"><input type="checkbox" data-ps="lirated"${PS.lirated?' checked':''}> Ratet parti</label></div>
+  ${LI.wait?`<div class="row pl"><span class="status warn">${esc(LI.wait)}</span><button data-act="liCancel">Avbryt</button></div>`:`<div class="row pl"><button class="pri" data-act="liSeek">Finn motstander</button><button data-act="liAI">Spill mot Lichess AI</button></div>
+  <div class="row pl"><input data-ps="lifriend" value="${esc(PS.lifriend)}" placeholder="Lichess-brukernavn" autocomplete="off" style="max-width:200px"><button data-act="liFriend">Utfordre</button></div>`}
+  <p class="small pnote">Lichess tillater brett-spill mot ukjente bare med 10 minutter eller mer. Under partiet er analyse, hint og trusselpil slått av – motorhjelp er juks på Lichess.</p>`}
+ if(t==='cc'){const c=PL.cc,st=c?.stats;const rt=k=>st?.[k]?.last?.rating;
+  return `<div class="row pl"><input data-ps="cc" value="${esc(PS.cc)}" placeholder="chess.com-brukernavn" autocomplete="off" style="max-width:220px"><button class="pri" data-act="ccLoad"${PL.busy==='cc'?' disabled':''}>${PL.busy==='cc'?'Henter…':'Hent partier'}</button></div>
+  ${PL.ccErr?`<p class="status bad">${esc(PL.ccErr)}</p>`:''}
+  ${st?`<p class="small pnote">Rating: ${[['chess_rapid','Hurtig'],['chess_blitz','Lyn'],['chess_bullet','Bullet'],['chess_daily','Daglig']].filter(([k])=>rt(k)).map(([k,n])=>`${n} ${rt(k)}`).join(' · ')||'ingen'}</p>`:''}
+  ${c?`<div class="plist">${c.games.map((x,i)=>{const d=new Date((x.end_time||0)*1000).toLocaleDateString('nb-NO',{day:'numeric',month:'short'});const me=x.white?.username?.toLowerCase()===c.user?'w':'b',r=(me==='w'?x.white:x.black)?.result;
+   const res=r==='win'?'Seier':/agreed|repetition|stalemate|insufficient|50move|timevsinsufficient/.test(r||'')?'Remis':'Tap';
+   return `<button data-act="ccOpen" data-i="${i}"><span>${esc(d)}</span><span>${esc(x.white?.username||'?')} – ${esc(x.black?.username||'?')}</span><span class="small">${esc(res)} · ${esc(x.time_class||'')}</span></button>`}).join('')||'<p class="small">Ingen partier de siste to månedene.</p>'}</div>`:''}
+  <p class="small pnote">chess.com lar ikke andre apper spille partier for deg – det er bare lesing av offentlige partier. For å spille på chess.com med brettet, bruk GoChess-appen (den har en egen avtale med chess.com).</p>`}
+ if(t==='mer'){const g=curGame();
+  return `<div class="row pl"><button data-act="pgn"${g?.S.moves.length?'':' disabled'}>Lagre / del PGN</button><button data-act="lichess"${g?.S.moves.length?'':' disabled'}>Åpne i Lichess-analyse</button></div>
+  <div class="row pl"><label class="chk"><input type="checkbox" data-ps="speak"${PS.speak?' checked':''}> Les opp trekkene høyt</label><button data-act="testSpeak">Test stemmen</button></div>
+  <div class="row pl"><button data-act="backup">Lagre alle spill til fil</button><label class="btn">Hent spill fra fil<input type="file" accept="application/json,.json" data-act="restore" hidden></label></div>
+  <p class="small pnote">Spillene lagres bare på dette nettbrettet. For å flytte dem til et annet nettbrett: lagre til fil, send filen (f.eks. på e-post) og hent den inn på det andre nettbrettet.</p>`}
+ return '';
+}
+function stateHTML(m){
+ if(!m)return '';
+ const btn=(a,t,c)=>`<button data-act="${a}"${c?` class="${c}"`:''}>${t}</button>`;
+ const hintB=btn('hint',PL.hint.fen===cur()&&PL.hint.lvl?'Hint: hele trekket':'Hint');
+ let h='',head='';
+ if(m.t==='ai'){head=`Mot Stockfish nivå ${m.lvl} (${esc(LV[m.lvl]?.n||'')}) · du har ${colN(m.color)}`;
+  h=m.over?`<p class="status ok">Partiet er ferdig: ${esc(m.over)}. Analysen vises nå.</p><div class="row pl">${btn('again','Nytt parti','pri')}${btn('end','Avslutt modus')}</div>`
+   :`<div class="row pl">${m.pend?btn('undo1','Angre','pri')+btn('ack','Fortsett'):btn('undo','Angre')+hintB}${btn('toggleHide',m.hide?'Vis analyse':'Skjul analyse')}${btn('resignAI','Gi opp')}</div>`}
+ else if(m.t==='clock'){head=`To spillere · ${m.min}+${m.inc}`;h=clocksHTML(m)+(m.over?`<p class="status ok">${esc(m.over)}</p><div class="row pl">${btn('againClock','Nytt parti','pri')}${btn('end','Avslutt modus')}</div>`:`<div class="row pl">${btn('pauseClock',m.run?'Pause':'Start klokka')}${btn('toggleHide',m.hide?'Vis analyse':'Skjul analyse')}${btn('end','Avslutt modus')}</div>`)}
+ else if(m.t==='puzzle'){head=`Oppgave ${esc(m.id)} · rating ${esc(m.rating||'?')} · ${m.color==='w'?'hvit':'svart'} i trekk`;
+  h=`<p class="small pnote">${esc((m.themes||[]).join(' · '))}</p><div class="row pl">${m.done?btn('startPuzzle','Neste oppgave','pri'):hintB+btn('solve','Vis løsningen')}${btn('end','Avslutt modus')}</div>`}
+ else if(m.t==='open'){head=`Åpning: ${esc(m.name)} · du har ${colN(m.color)} · trekk ${Math.min(S.idx,m.line.length)} av ${m.line.length}`;
+  h=`<div class="row pl">${m.done?btn('openAgain','Øv igjen','pri')+btn('openAI','Spill videre mot Stockfish'):hintB}${btn('end','Avslutt modus')}</div>`}
+ else if(m.t==='review'){head=`Gjennomgang${m.white?`: ${esc(m.white)} – ${esc(m.black)}`:''}${m.info?' · '+esc(m.info):''} · trekk ${S.idx} av ${S.moves.length} · riktige ${m.ok||0}, feil ${m.bad||0}`;
+  h=`<div class="row pl">${S.idx<S.moves.length?hintB:''}${btn('end','Avslutt gjennomgang')}</div>`}
+ else if(m.t==='online'){head=`Lichess${m.rated?' · ratet':''} · du har ${colN(m.color)}`;
+  h=clocksHTML(m)+(m.over?`<p class="status ok">Ferdig: ${esc(m.over)}</p><div class="row pl">${btn('lichessGame','Åpne partiet på Lichess')}${btn('end','Avslutt modus')}</div>`
+   :`${m.draw?`<div class="row pl"><span class="status warn">Motstanderen tilbyr remis.</span>${btn('liDraw','Godta')}${btn('liNoDraw','Avslå')}</div>`:''}${m.gone?`<p class="status warn">Motstanderen har forlatt partiet.${m.claimIn?` Du kan kreve seier om ${m.claimIn} s.`:''}</p>${!m.claimIn?btn('liClaim','Krev seier','pri'):''}`:''}
+    <div class="row pl">${S.moves.length<2?btn('liAbort','Avbryt partiet'):''}${btn('liDrawOffer','Tilby remis')}${btn('liResign','Gi opp')}</div>`)}
+ return `<div class="pstate"><p class="phead">${head}</p>${h}${PL.msg?`<p class="status ${PL.cls}">${esc(PL.msg)}</p>`:''}</div>`;
+}
+function renderPlay(){
+ const m=MODE();
+ $('pModes').querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',PL.tab===b.dataset.tab));
+ $('pState').innerHTML=stateHTML(m)+(!m&&PL.msg?`<p class="status ${PL.cls}">${esc(PL.msg)}</p>`:'');
+ if(document.activeElement?.closest?.('#pSetup input[type=text],#pSetup input:not([type])'))return;
+ $('pSetup').innerHTML=PL.tab?setupHTML(PL.tab):'';
+}
+function pCls(){const m=MODE();document.body.classList.toggle('blind',blindNow());document.body.classList.toggle('pmode',!!m&&m.t!=='review'&&!over(m))}
+$('pModes').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;PL.tab=PL.tab===b.dataset.tab?null:b.dataset.tab;if(PL.tab==='li'&&LI.tok)liEvents();renderPlay()});
+$('cPlay').addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.act==='restore'&&el.files?.[0]){restore(el.files[0]);el.value='';return}
+ const k=el.dataset.ps;if(!k)return;PS[k]=el.type==='checkbox'?el.checked:(typeof PS[k]==='number'?+el.value:el.value);psave();if(k==='speak'&&PS.speak)say2('Opplesning er på');if(k!=='cc'&&k!=='lifriend')renderPlay()});
+$('cPlay').addEventListener('input',e=>{const k=e.target.dataset.ps;if(k==='cc'||k==='lifriend'){PS[k]=e.target.value;psave()}});
+$('cPlay').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=e.target.dataset.ps;if(k==='cc')ccLoad();if(k==='lifriend')liFriend()});
+$('cPlay').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.act,m=MODE(),g=curGame();
+ const A={startAI,startClock,startPuzzle,startOpen:()=>startOpen(+PS.op),rvThis:()=>startReview('this'),rvFamous:()=>startReview(b.dataset.i),
+  liLogin,liLogout:()=>liLogout(false),liSeek,liAI,liFriend,liCancel:()=>{LI.seek?.abort();if(LI.chalOut){liApi(`/api/challenge/${LI.chalOut}/cancel`,{method:'POST'}).catch(()=>{});LI.chalOut=null}LI.wait='';renderPlay()},
+  liYes:()=>liAnswer(b.dataset.i,true),liNo:()=>liAnswer(b.dataset.i,false),liResign:()=>confirm('Gi opp partiet?')&&liAct('resign'),liAbort:()=>liAct('abort'),liDrawOffer:()=>liAct('draw'),liDraw:()=>liAct('draw'),liNoDraw:()=>liAct('nodraw'),liClaim:()=>liAct('claim'),
+  lichessGame:()=>open('https://lichess.org/'+m.id,'_blank'),
+  ccLoad,ccOpen:()=>ccOpen(+b.dataset.i),pgn:sharePGN,lichess:toLichess,backup,testSpeak:()=>say2('Springer til f 3, sjakk'),
+  end:endMode,again:startAI,againClock:startClock,
+  undo:()=>{if(!m)return;const n=m.t==='ai'&&turn(cur())===m.color&&S.idx>=2?2:1;pUndo(n)},undo1:()=>pUndo(1),
+  ack:()=>{if(m){m.ack=m.pend;m.pend=0;PL.msg='';save();pTick();renderPlay();gcSoon()}},
+  toggleHide:()=>{if(m){m.hide=!m.hide;save();render();analyze();renderPlay()}},
+  resignAI:()=>{if(m&&confirm('Gi opp partiet?')){m.over=(m.color==='w'?'0-1':'1-0')+' · du ga opp';save();render();analyze();renderPlay()}},
+  pauseClock:()=>{if(!m)return;const now=Date.now();if(m.run){m[m.run]-=now-m.at;m.paused=m.run;m.run=null}else{m.run=m.paused||turn(cur());m.at=now}save();renderPlay()},
+  hint:()=>{const f=cur();PL.hint=PL.hint.fen===f?{fen:f,lvl:Math.min(2,PL.hint.lvl+1)}:{fen:f,lvl:1};if(m?.t==='open')m.err=(m.err||0);renderPlay();drawArrows();gcSoon()},
+  solve:()=>{if(!m||m.t!=='puzzle')return;m.done=true;if(!m.fails){PZ.failed++;PZ.streak=0;localStorage.setItem('sjakk:pz',JSON.stringify(PZ))}m.fails=(m.fails||0)+1;
+   for(let i=m.step;i<m.sol.length;i++){const u=m.sol[i];if(!play(u.slice(0,2),u.slice(2,4),u[4]))break}pmsg('Løsningen er vist. Bla tilbake med ◀ for å se den trekk for trekk.');update()},
+  openAgain:()=>{const i=OPEN.findIndex(o=>o[0]===m.name);startOpen(i<0?0:i,m.color)},
+  openAI:()=>{if(!m)return;g.mode={t:'ai',color:m.color,lvl:+PS.lvl,hide:PS.hide,warn:PS.warn,white:m.color==='w'?'Deg':'Stockfish',black:m.color==='b'?'Deg':'Stockfish'};pmsg(`Fortsetter mot Stockfish nivå ${PS.lvl}.`);update()}};
+ A[a]?.()});
+/* hint-trekket for gjeldende modus */
+function hintMove(){const m=MODE(),f=cur();if(!m)return null;
+ if(m.t==='puzzle'&&!m.done)return m.sol[m.step]||null;
+ if(m.t==='open'&&!m.done)return m.line[S.idx]||null;
+ if(m.t==='review')return S.idx<S.moves.length?uciOf(S.moves[S.idx]):null;
+ if(m.t==='ai')return(lines[0]?.fen===f?lines[0].pv[0]:getEval(f)?.best)||null;
+ return null}
+
+let pQ=0;const pSoon=()=>{if(!pQ)pQ=setTimeout(()=>{pQ=0;pTick()},200)};
+
+$('gcLum').onchange=e=>{PS.lum=+e.target.value;psave();GC.ledKey='';gcSoon()};
 window.claude?.hot?.snapshot?.(snap);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 (async()=>{
@@ -1240,7 +1681,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
  try{MCP=await window.claude?.use?.('mcp')}catch(e){MCP=null}
  renderLiveBar();tick();
  if(!sample)$('exRow').hidden=true;
- if(DIRECT){document.querySelector('h1').textContent='Sjakktrening';document.title='Sjakktrening';$('lpNote').textContent='Sendingene hentes direkte fra Lichess. Hvert parti du følger hentes på nytt med intervallet du velger. Arrangøren kan forsinke sendingen noen minutter.';renderGC()}
+ if(DIRECT){await liCallback();renderPlay();liEvents();liResume();document.querySelector('h1').textContent='Sjakktrening';document.title='Sjakktrening';$('lpNote').textContent='Sendingene hentes direkte fra Lichess. Hvert parti du følger hentes på nytt med intervallet du velger. Arrangøren kan forsinke sendingen noen minutter.';renderGC()}
 })();
 }
 </script>

@@ -20,6 +20,20 @@ Skjermen holdes våken så lenge brettet er tilkoblet.
 
 Lysene på brettet: oransje = ta bort brikken, grønn = sett en brikke her, blå = hint/gjetning, rød = trussel.
 
+## Spill og trening (kortet «Spill og trening»)
+| Modus | Hva |
+|---|---|
+| Mot Stockfish | Nivå 1–8, velg farge. Analysen skjules til partiet er ferdig (valgfritt). Varsel ved feiltrekk med angre – sett brikken tilbake på brettet. Hint i to trinn. |
+| Oppgaver | Taktikkoppgaver fra Lichess etter tema og vanskelighet. Feil trekk lyser rødt. Teller løste og feil. |
+| Åpninger | Ni åpninger (Italiensk, Spansk, Dronninggambit, London, Najdorf, Fransk, Caro-Kann, Skandinavisk, Kongeindisk). Appen spiller motstanderen. |
+| To spillere | Sjakkur 5–30 min med tillegg, analyse etterpå. |
+| Gjennomgang | Gjett trekkene i eget eller kjent parti (Operapartiet, Det udødelige, Det eviggrønne). |
+| Lichess | Logg inn (OAuth) og spill på brettet: finn motstander (10 min+), Lichess AI eller utfordre en venn. Analyse og hint er av under partiet. |
+| Chess.com | Hent egne partier og rating (bare lesing – chess.com tillater ikke spill fra andre apper; bruk GoChess-appen for det). |
+| Mer | PGN-deling, åpne i Lichess-analyse, opplesning av trekk, sikkerhetskopi til fil. |
+
+Brettlinja har lysstyrke (100/60/30 %) og varsler lavt batteri.
+
 ## Filer
 - `index.html` – hele appen.
 - `sf/` – Stockfish 19 (lite, én tråd), WebAssembly. Faller tilbake til Stockfish 10 fra CDN om WebAssembly ikke virker.

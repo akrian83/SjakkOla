@@ -1,6 +1,6 @@
 // SjakkOla: lar appen starte uten nett. Appen selv hentes fra nett først (så nye versjoner kommer med en gang),
 // Stockfish og biblioteker fra lager. Lichess hentes alltid fra nett.
-const V='sjakkola-v1';
+const V='sjakkola-v2';
 const SKALL=['./','index.html','manifest.webmanifest','sf/stockfish-19-lite-single.js','sf/stockfish-19-lite-single.wasm','ikon/ikon-192.png','ikon/ikon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SKALL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
