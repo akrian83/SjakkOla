@@ -4,7 +4,15 @@ Sjakktrener i nettleseren: analyse med Stockfish 19, strategikort, direkte parti
 
 Adresse: https://akrian83.github.io/SjakkOla/
 
-## Bruk på Android-nettbrett
+## Installer som app på Android
+1. Åpne adressen i **Chrome** på nettbrettet.
+2. Trykk **«Installer app»** øverst til høyre i appen, eller Chrome-menyen (⋮) → **«Installer app»** / «Legg til på startskjermen».
+3. SjakkOla får eget ikon i app-skuffen, åpnes i fullskjerm uten adresselinje og starter også uten nett (analyse virker; direkte partier krever nett).
+4. Nye versjoner hentes automatisk neste gang appen åpnes med nett.
+
+Skjermen holdes våken så lenge brettet er tilkoblet.
+
+## Bruk med GoChess-brettet
 1. Åpne adressen i Chrome. Bluetooth-tilkobling krever Chrome eller Edge (ikke iPhone/iPad).
 2. Lukk GoChess-appen – brettet kan bare være koblet til én ting om gangen.
 3. Trykk «Koble til brett» og velg `GoChessL_…`. Gi tillatelse til «Enheter i nærheten».
@@ -15,6 +23,7 @@ Lysene på brettet: oransje = ta bort brikken, grønn = sett en brikke her, blå
 ## Filer
 - `index.html` – hele appen.
 - `sf/` – Stockfish 19 (lite, én tråd), WebAssembly. Faller tilbake til Stockfish 10 fra CDN om WebAssembly ikke virker.
+- `manifest.webmanifest`, `sw.js`, `ikon/` – gjør siden installerbar som app og lar den starte uten nett.
 - `.github/workflows/pages.yml` – publiserer til GitHub Pages ved push til `main`.
 
 ## Lisens og kilder

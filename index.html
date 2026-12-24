@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#261e18">
+<link rel="icon" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
 <title>Sjakkanalyse fra bilde</title>
 <meta name="claude:search" content="Sjakkanalysator der du laster opp, slipper eller limer inn et skjermbilde av et sjakkbrett. Siden leser stillingen og analyserer den med Stockfish i nettleseren: tre strategikort med minibrett og scorekurve, nummererte piler, evalueringsstolpe, scoregraf over partiforløpet og trekkvurdering (beste, unøyaktig, feil, bukk). Den kan spille beste trekk videre automatisk, og Claude kan navngi og forklare strategiene. Et nytt spill starter som en tom opplastingsrute. Direkte partier fra Lichess-sendinger, for eksempel VM i hurtig- og lynsjakk, kan følges i egne faner med klokker, oppdaterte strategier, trusselpil og en gjett-trekket-trening. Flere spill kan ligge side om side som faner med minibrett, og du veksler mellom dem. Ligner analysebrett og partigjennomgang i en sjakkapp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,7 +220,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
  <div class="wrap">
   <h1>Sjakkanalyse fra bilde</h1>
   <p class="lede">Last opp eller lim inn et skjermbilde av et brett. Stockfish viser beste trekk, tre strategier videre og scoren for hvert trekk underveis.</p>
-  <div class="games"><div class="gscroll" id="tabs" aria-label="Spill"></div><button id="gBoard" hidden>Koble til brett</button><button id="gLive">Følg direkte</button><button id="gNew" class="pri">+ Nytt spill</button></div>
+  <div class="games"><div class="gscroll" id="tabs" aria-label="Spill"></div><button id="gInstall" hidden>Installer app</button><button id="gBoard" hidden>Koble til brett</button><button id="gLive">Følg direkte</button><button id="gNew" class="pri">+ Nytt spill</button></div>
   <div class="row gmeta"><label for="gname" class="small">Navn på spillet</label><input id="gname" autocomplete="off" maxlength="60"><button id="gDup">Kopier spill</button><span id="gUndo"></span><span class="small note">Spillene lagres i denne nettleseren.</span></div>
   <section class="card" id="livePick" hidden>
    <div class="hd"><h2>Følg et direkte parti</h2><button id="lpClose">Lukk</button></div>
@@ -1177,7 +1181,12 @@ function gcLeds(){
  gcWrite(b);
 }
 function gcMsg(t,c){GC.msg=t;GC.cls=c||'';renderGC()}
+let wlP=false;function gcWake(){
+ if(GC.on&&'wakeLock' in navigator&&!GC.wl&&!wlP&&document.visibilityState==='visible'){wlP=true;navigator.wakeLock.request('screen').then(l=>{GC.wl=l;l.addEventListener('release',()=>{GC.wl=null})}).catch(()=>{}).finally(()=>{wlP=false})}
+ else if(!GC.on&&GC.wl){GC.wl.release().catch(()=>{});GC.wl=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')gcWake()});
 function renderGC(){
+ gcWake();
  $('gBoard').hidden=!DIRECT||GC.on;$('gcBar').hidden=!GC.on;if(!GC.on)return;
  $('gcName').textContent=GC.dev?.name||'GoChess';$('gcBat').textContent=GC.bat!=null?`Batteri ${GC.bat} %`:'';
  $('gcHint').setAttribute('aria-pressed',GC.hint);
@@ -1213,6 +1222,12 @@ async function gcConnect(){
 }
 function gcLost(){const was=GC.on;GC.on=false;GC.rx=null;clearInterval(GC.poll);renderGC();if(was)say('Forbindelsen til brettet ble brutt. Trykk «Koble til brett» for å koble til igjen.','warn')}
 $('gBoard').onclick=gcConnect;
+// Installerbar app (Android/Chrome): «Installer app»-knapp, og lager for bruk uten nett.
+let instEv=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches;
+if(DIRECT&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('gInstall').hidden=!DIRECT||standalone()});
+addEventListener('appinstalled',()=>{instEv=null;$('gInstall').hidden=true});
+$('gInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('gInstall').hidden=true};
 $('gcOff').onclick=()=>{gcWrite([0x32,0,0,0,0,0,0,0,0,0,0,0,1]);GC.q.then(()=>{try{GC.dev?.gatt?.disconnect()}catch(e){}GC.on=false;renderGC()})};
 $('gcHint').onclick=()=>{GC.hint=!GC.hint;try{localStorage.setItem('sjakk:gchint',GC.hint?'1':'0')}catch(e){}GC.ledKey='';gcSoon()};
 $('gcCal').onclick=()=>{GC.cal=!GC.cal;renderGC()};
