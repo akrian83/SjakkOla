@@ -240,6 +240,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .blind #bThr{display:none}
 .pmode .tg.play,.pmode #gcHint,.pmode #sideSeg,.pmode #bEdit{display:none!important}
 .lowbat{color:var(--bad)!important}
+.pwarn{border-color:var(--bad)!important;background:#4a1f1a!important}
+.pwarn #pWarnTxt{font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 </head>
@@ -269,6 +271,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
     </div>
     <div class="pl pside" id="pBot" hidden></div>
     <div class="devbar" id="lDev" hidden><span id="lDevTxt"></span><button id="lBack" class="pri">Tilbake til partiet</button></div>
+    <div class="devbar pwarn" id="pWarn" hidden><span id="pWarnTxt"></span><button id="pwUndo" class="pri">Angre trekket</button><button id="pwGo">Fortsett</button></div>
     <div class="gcbar" id="gcBar" hidden>
      <div class="row"><span class="rd" id="gcDot"></span><b id="gcName">GoChess</b><span class="small" id="gcBat"></span><button id="gcHint" aria-pressed="false" title="Lys opp beste trekk på brettet">Hint på brettet</button><button id="gcCal" title="Bruk hvis lysene havner på feil ruter">Kalibrer</button><button id="gcNew" hidden>Nytt parti fra brettet</button><select id="gcLum" aria-label="Lysstyrke på brettet"><option value="100">Lys 100 %</option><option value="60">Lys 60 %</option><option value="30">Lys 30 %</option></select><button id="gcOff">Koble fra</button></div>
      <p id="gcSt" role="status"></p>
@@ -935,10 +938,11 @@ function start(d){
  if(!g)try{g=JSON.parse(localStorage.getItem('sjakkbilde:v2')||'null')}catch(e){}
  let list=g&&Array.isArray(g.games)?g.games.map(clean).filter(Boolean):[];
  if(!list.length){let s=null;try{s=JSON.parse(localStorage.getItem('sjakkbilde:v1')||'null')}catch(e){}
-  list=[clean({id:'g1',name:'Spill 1',S:s})||clean({id:'g1',name:'Spill 1',S:{root:SAMPLE}})]}
+  list=[clean({id:'g1',name:'Spill 1',S:s})||clean({id:'g1',name:'Spill 1',S:{root:START}})]}
+ list=list.filter(x=>!(x.S.root===SAMPLE&&!x.S.moves.length&&!x.mode&&!x.live));
+ if(!list.length)list=[clean({id:'g1',name:'Spill 1',S:{root:START}})];
  G={games:list,active:g&&list.some(x=>x.id===g.active)?g.active:list[0].id};
  const c=curGame();S=c.S;flags=new Set(c.flags);
- if(S.root===SAMPLE&&!S.moves.length&&G.games.length===1)say('Eksempelstilling lastet. Last opp ditt eget bilde for å analysere et nytt spill.');
  update();showTab();
 }
 /* ---------- live ---------- */
@@ -1362,7 +1366,7 @@ function pTick(){
   if(m.warn&&k>0&&m.ack!==k&&turn(posAt(k-1))===m.color){
    const a=getEval(posAt(k-1)),b=getEval(fen);
    if(!a||!b||a.d<8||b.d<8){if(need(posAt(k-1))&&!H.pri.includes(posAt(k-1))){H.pri.unshift(posAt(k-1));hkick()}return}
-   const q=quality(k);if(q&&(q[2]==='q3'||q[2]==='q4')){m.pend=k;save();pmsg(`${q[1]}: ${NS(S.moves[k-1].san)}. Sett brikken tilbake eller trykk «Angre» for å prøve igjen, eller «Fortsett».`,'bad');gcSoon();return}
+   const q=quality(k);if(q&&q[2]==='q4'){m.pend=k;m.pendAt=Date.now();save();pmsg(`Bukk: ${NS(S.moves[k-1].san)}.`,'bad');gcSoon();return}
    m.ack=k}
   aiAsk(fen,m.lvl)}
  if(m.t==='review'&&S.idx<S.moves.length&&m.side!=='both'&&turn(fen)!==m.side&&!PL.busy){
@@ -1565,6 +1569,11 @@ function clockNow(m){if(m.t==='clock'){const w=m.w-(m.run==='w'&&!m.over?Date.no
 function clocksHTML(m){const c=clockNow(m),top=S.flip?'w':'b',bot=S.flip?'b':'w';
  const one=s=>`<div class="pclk${c.run===s?' on':''}${c[s]<20000?' low':''}" data-clk="${s}"><span>${esc(s==='w'?(m.white||'Hvit'):(m.black||'Svart'))}</span><b>${fmtC(c[s])}</b></div>`;
  return `<div class="pclks">${one(top)}${one(bot)}</div>`}
+function pwText(){const m=MODE();if(!m?.pend)return;const left=Math.max(0,Math.ceil((15000-(Date.now()-(m.pendAt||Date.now())))/1000));
+ $('pWarnTxt').textContent=`Bukk (??): ${NS(S.moves[m.pend-1]?.san||'')}. Angre og prøv et bedre trekk – sett brikken tilbake på brettet eller trykk «Angre trekket». Fortsetter av seg selv om ${left} s.`}
+function pwGo(){const m=MODE();if(m?.pend){m.ack=m.pend;m.pend=0;PL.msg='';save();renderPlay();gcSoon();pTick()}}
+$('pwUndo').onclick=()=>pUndo(1);$('pwGo').onclick=pwGo;
+setInterval(()=>{const m=MODE();if(m?.pend){if(Date.now()-(m.pendAt||0)>15000)pwGo();else pwText()}},500);
 setInterval(()=>{const m=MODE();if(!m||(m.t!=='clock'&&m.t!=='online'))return;const c=clockNow(m);
  document.querySelectorAll('[data-clk]').forEach(el=>{const s=el.dataset.clk;el.querySelector('b').textContent=fmtC(c[s]);el.classList.toggle('on',c.run===s);el.classList.toggle('low',c[s]<20000)});
  if(m.t==='clock'&&!m.over&&c.run&&c[c.run]<=0){m[c.run]=0;m.over=(c.run==='w'?'0-1':'1-0')+` · tiden gikk ut for ${colN(c.run)}`;save();renderPlay();render();analyze();if(PS.speak)say2('Tiden er ute')}},200);
@@ -1572,7 +1581,7 @@ const opt=(list,v)=>list.map(([k,t])=>`<option value="${esc(k)}"${String(k)===St
 function setupHTML(t){
  if(t==='ai')return `<div class="pgrid"><label>Nivå<select data-ps="lvl">${opt(LV.slice(1).map((l,i)=>[i+1,`${i+1} – ${l.n}`]),PS.lvl)}</select></label>
   <label>Du spiller<select data-ps="color">${opt([['w','Hvit'],['b','Svart'],['random','Tilfeldig']],PS.color)}</select></label></div>
-  <div class="row pl"><label class="chk"><input type="checkbox" data-ps="hide"${PS.hide?' checked':''}> Skjul analysen til partiet er ferdig</label><label class="chk"><input type="checkbox" data-ps="warn"${PS.warn?' checked':''}> Varsle ved feiltrekk og la meg angre</label></div>
+  <div class="row pl"><label class="chk"><input type="checkbox" data-ps="hide"${PS.hide?' checked':''}> Skjul analysen til partiet er ferdig</label><label class="chk"><input type="checkbox" data-ps="warn"${PS.warn?' checked':''}> Varsle ved bukk (??) og la meg angre</label></div>
   <div class="row pl"><button class="pri" data-act="startAI">Start parti</button></div>`;
  if(t==='pz')return `<div class="pgrid"><label>Tema<select data-ps="theme">${opt(THEMES,PS.theme)}</select></label><label>Vanskelighet<select data-ps="diff">${opt(DIFFS,PS.diff)}</select></label></div>
   <div class="row pl"><button class="pri" data-act="startPuzzle"${PL.busy==='pz'?' disabled':''}>Ny oppgave</button><span class="small">Løst ${PZ.solved} · feil ${PZ.failed} · på rad ${PZ.streak}</span></div><p class="small pnote">Oppgavene hentes fra Lichess (krever nett).</p>`;
@@ -1632,6 +1641,7 @@ function stateHTML(m){
 }
 function renderPlay(){
  const m=MODE();
+ $('pWarn').hidden=!(m&&m.pend&&S.idx===m.pend);pwText();
  $('pModes').querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',PL.tab===b.dataset.tab));
  $('pState').innerHTML=stateHTML(m)+(!m&&PL.msg?`<p class="status ${PL.cls}">${esc(PL.msg)}</p>`:'');
  if(document.activeElement?.closest?.('#pSetup input[type=text],#pSetup input:not([type])'))return;
@@ -1652,7 +1662,7 @@ $('cPlay').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   ccLoad,ccOpen:()=>ccOpen(+b.dataset.i),pgn:sharePGN,lichess:toLichess,backup,testSpeak:()=>say2('Springer til f 3, sjakk'),
   end:endMode,again:startAI,againClock:startClock,
   undo:()=>{if(!m)return;const n=m.t==='ai'&&turn(cur())===m.color&&S.idx>=2?2:1;pUndo(n)},undo1:()=>pUndo(1),
-  ack:()=>{if(m){m.ack=m.pend;m.pend=0;PL.msg='';save();pTick();renderPlay();gcSoon()}},
+  ack:pwGo,
   toggleHide:()=>{if(m){m.hide=!m.hide;save();render();analyze();renderPlay()}},
   resignAI:()=>{if(m&&confirm('Gi opp partiet?')){m.over=(m.color==='w'?'0-1':'1-0')+' · du ga opp';save();render();analyze();renderPlay()}},
   pauseClock:()=>{if(!m)return;const now=Date.now();if(m.run){m[m.run]-=now-m.at;m.paused=m.run;m.run=null}else{m.run=m.paused||turn(cur());m.at=now}save();renderPlay()},
