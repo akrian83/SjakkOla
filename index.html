@@ -1178,17 +1178,25 @@ function gcLeds(){
 }
 function gcMsg(t,c){GC.msg=t;GC.cls=c||'';renderGC()}
 function renderGC(){
- $('gBoard').hidden=!BT||GC.on;$('gcBar').hidden=!GC.on;if(!GC.on)return;
+ $('gBoard').hidden=!DIRECT||GC.on;$('gcBar').hidden=!GC.on;if(!GC.on)return;
  $('gcName').textContent=GC.dev?.name||'GoChess';$('gcBat').textContent=GC.bat!=null?`Batteri ${GC.bat} %`:'';
  $('gcHint').setAttribute('aria-pressed',GC.hint);
  $('gcSt').textContent=GC.cal?'Kalibrering: løft bonden på e2 (hvit kongebonde) og sett den ned igjen.':GC.msg;$('gcSt').className=GC.cal?'warn':GC.cls;
  const st=occ(START);$('gcNew').hidden=!(GC.phys&&same(GC.phys,st)&&!same(occ(cur()),st));
 }
+function btWhy(){const u=navigator.userAgent;
+ if(!isSecureContext)return 'Bluetooth krever en sikker adresse. Åpne https://akrian83.github.io/SjakkOla/';
+ if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPhone og iPad lar ikke nettsider koble til Bluetooth. Bruk Android-nettbrettet med Chrome.';
+ if(/; wv\)|FBAN|FBAV|Instagram|GSA\//.test(u))return 'Siden er åpnet inne i en annen app (for eksempel fra en e-post eller melding), og der virker ikke Bluetooth. Trykk på menyen (⋮) og velg «Åpne i Chrome», eller lim adressen inn i Chrome.';
+ if(/SamsungBrowser/.test(u))return 'Samsung Internet støtter ikke tilkobling til brettet. Åpne siden i Chrome.';
+ if(/Firefox|FxiOS/.test(u))return 'Firefox støtter ikke tilkobling til brettet. Åpne siden i Chrome.';
+ if(navigator.brave)return 'Brave har Bluetooth slått av for nettsider. Åpne siden i Chrome.';
+ return 'Denne nettleseren støtter ikke tilkobling til brettet. Åpne siden i Chrome.\n\nNettleser: '+u.slice(0,160);}
 async function gcConnect(){
- if(!BT)return;
- try{if(navigator.bluetooth.getAvailability&&!(await navigator.bluetooth.getAvailability())){say('Bluetooth er av eller mangler på denne enheten. Slå på Bluetooth og prøv igjen.','warn');return}}catch(e){}
+ if(!BT){alert(btWhy());return}
+ try{if(navigator.bluetooth.getAvailability&&!(await navigator.bluetooth.getAvailability())){alert('Bluetooth er av på denne enheten. Slå på Bluetooth i hurtiginnstillingene og prøv igjen.');return}}catch(e){}
  let dev;try{dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'GoChess'}],optionalServices:[NUS]})}
- catch(e){if(e&&e.name!=='NotFoundError')say('Kunne ikke åpne Bluetooth: '+String(e.message||e).slice(0,120),'warn');return}
+ catch(e){if(e&&e.name!=='NotFoundError')alert('Kunne ikke åpne Bluetooth: '+String(e.message||e).slice(0,160));return}
  $('gBoard').disabled=true;$('gBoard').textContent='Kobler til…';
  try{
   GC.dev=dev;dev.addEventListener('gattserverdisconnected',gcLost);
