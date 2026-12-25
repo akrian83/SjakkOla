@@ -1628,7 +1628,7 @@ function stateHTML(m){
    :`<div class="row pl">${m.pend?btn('undo1','Angre','pri')+btn('ack','Fortsett'):btn('undo','Angre')+hintB}${btn('toggleHide',m.hide?'Vis analyse':'Skjul analyse')}${btn('resignAI','Gi opp')}</div>`}
  else if(m.t==='clock'){head=`To spillere · ${m.min}+${m.inc}`;h=clocksHTML(m)+(m.over?`<p class="status ok">${esc(m.over)}</p><div class="row pl">${btn('againClock','Nytt parti','pri')}${btn('end','Avslutt modus')}</div>`:`<div class="row pl">${btn('pauseClock',m.run?'Pause':'Start klokka')}${btn('toggleHide',m.hide?'Vis analyse':'Skjul analyse')}${btn('end','Avslutt modus')}</div>`)}
  else if(m.t==='puzzle'){head=`Oppgave ${esc(m.id)} · rating ${esc(m.rating||'?')} · ${m.color==='w'?'hvit':'svart'} i trekk`;
-  h=`<p class="small pnote">${esc((m.themes||[]).join(' · '))}</p><div class="row pl">${m.done?btn('startPuzzle','Neste oppgave','pri'):hintB+btn('solve','Vis løsningen')}${btn('end','Avslutt modus')}</div>`}
+  h=`<p class="small pnote">${esc((m.themes||[]).join(' · '))}</p>${m.done?`<p class="pnote"><b>Løsning:</b> ${esc(solLine(m))}</p>`:''}<div class="row pl">${m.done?btn('startPuzzle','Neste oppgave','pri')+btn('replay','Vis igjen')+btn('retry','Prøv selv igjen'):m.reveal?btn('solveStep','Spill trekket ▶','pri'):hintB+btn('solve','Vis løsningen')}${btn('end','Avslutt modus')}</div>`}
  else if(m.t==='open'){head=`Åpning: ${esc(m.name)} · du har ${colN(m.color)} · trekk ${Math.min(S.idx,m.line.length)} av ${m.line.length}`;
   h=`<div class="row pl">${m.done?btn('openAgain','Øv igjen','pri')+btn('openAI','Spill videre mot Stockfish'):hintB}${btn('end','Avslutt modus')}</div>`}
  else if(m.t==='review'){head=`Gjennomgang${m.white?`: ${esc(m.white)} – ${esc(m.black)}`:''}${m.info?' · '+esc(m.info):''} · trekk ${S.idx} av ${S.moves.length} · riktige ${m.ok||0}, feil ${m.bad||0}`;
@@ -1667,11 +1667,17 @@ $('cPlay').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   resignAI:()=>{if(m&&confirm('Gi opp partiet?')){m.over=(m.color==='w'?'0-1':'1-0')+' · du ga opp';save();render();analyze();renderPlay()}},
   pauseClock:()=>{if(!m)return;const now=Date.now();if(m.run){m[m.run]-=now-m.at;m.paused=m.run;m.run=null}else{m.run=m.paused||turn(cur());m.at=now}save();renderPlay()},
   hint:()=>{const f=cur();PL.hint=PL.hint.fen===f?{fen:f,lvl:Math.min(2,PL.hint.lvl+1)}:{fen:f,lvl:1};if(m?.t==='open')m.err=(m.err||0);renderPlay();drawArrows();gcSoon()},
-  solve:()=>{if(!m||m.t!=='puzzle')return;m.done=true;if(!m.fails){PZ.failed++;PZ.streak=0;localStorage.setItem('sjakk:pz',JSON.stringify(PZ))}m.fails=(m.fails||0)+1;
-   for(let i=m.step;i<m.sol.length;i++){const u=m.sol[i];if(!play(u.slice(0,2),u.slice(2,4),u[4]))break}pmsg('Løsningen er vist. Bla tilbake med ◀ for å se den trekk for trekk.');update()},
+  solve:()=>{if(!m||m.t!=='puzzle'||m.done)return;if(!m.reveal){m.reveal=true;if(!m.fails){PZ.failed++;PZ.streak=0;localStorage.setItem('sjakk:pz',JSON.stringify(PZ))}m.fails=(m.fails||0)+1;save()}revealShow(m)},
+  solveStep:()=>{if(!m||m.t!=='puzzle'||m.done)return;const u=m.sol[m.step];if(!u||!play(u.slice(0,2),u.slice(2,4),u[4]))return;m.step++;
+   if(m.step>=m.sol.length){m.done=true;update();pmsg('Det var hele løsningen. Bla med ◀ ▶ for å se den igjen, eller trykk «Vis igjen».','ok');return}update();revealShow(m)},
+  replay:()=>{if(!m||m.t!=='puzzle')return;S.moves=S.moves.slice(0,1);S.idx=1;m.step=0;m.done=false;m.reveal=true;update();revealShow(m)},
+  retry:()=>{if(!m||m.t!=='puzzle')return;S.moves=S.moves.slice(0,1);S.idx=1;m.step=0;m.done=false;m.reveal=false;update();pmsg('Prøv selv. «Hint» viser brikken som skal flyttes.')},
   openAgain:()=>{const i=OPEN.findIndex(o=>o[0]===m.name);startOpen(i<0?0:i,m.color)},
   openAI:()=>{if(!m)return;g.mode={t:'ai',color:m.color,lvl:+PS.lvl,hide:PS.hide,warn:PS.warn,white:m.color==='w'?'Deg':'Stockfish',black:m.color==='b'?'Deg':'Stockfish'};pmsg(`Fortsetter mot Stockfish nivå ${PS.lvl}.`);update()}};
  A[a]?.()});
+function solLine(m){const c=new Chess(posAt(1));return m.sol.map(u=>{const x=c.move(mv(u));return x?NS(x.san):u}).join(', ')}
+function revealShow(m){const u=m.sol[m.step],x=u&&new Chess(cur()).move(mv(u));PL.hint={fen:cur(),lvl:2};
+ pmsg(`Løsningen, trekk ${m.step+1} av ${m.sol.length}: ${m.step%2?'motstanderen svarer ':''}${x?NS(x.san):u} (blå pil${GC.on?' og blått lys på brettet':''}). Trykk «Spill trekket» når du har sett det.`,'ok');drawArrows();gcSoon()}
 /* hint-trekket for gjeldende modus */
 function hintMove(){const m=MODE(),f=cur();if(!m)return null;
  if(m.t==='puzzle'&&!m.done)return m.sol[m.step]||null;
