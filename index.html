@@ -1275,7 +1275,8 @@ function gcEval(){
  gcSoon();
 }
 let gcQ=0;const gcSoon=()=>{if(GC.on&&!gcQ)gcQ=setTimeout(()=>{gcQ=0;gcLeds();renderGC()},120)};gcHook=()=>{gcSoon();pSoon()};
-const COL={from:[255,90,0],to:[0,255,40],hint:[170,0,255],mv:[0,90,255],thr:[255,0,0]};
+/* farger for brettets lysdioder – grønt lyser mye sterkere enn rødt der, så oransje har lite grønt og lilla mye rødt */
+const COL={from:[255,28,0],to:[0,255,40],hint:[255,0,200],mv:[0,90,255],thr:[255,0,0]};
 function gcPlan(){
  // hva brettet skal vise, og hvilken melding
  const fen=cur(),want=occ(fen),ph=GC.phys,P=[];let msg='',cls='';
@@ -1340,8 +1341,8 @@ function gcSend(G){const k=(+PS.lum||100)/100,col=c=>[Math.round(c[0]*k),Math.ro
  G.forEach(({c,sq},i)=>{let m1=0,m2=0;for(const q of sq){const[r,cc]=gcFromSq(q);if(r<=4)m1=(m1|(1<<((r-1)*8+cc-1)))>>>0;else m2=(m2|(1<<((r-5)*8+cc-1)))>>>0}
   gcWrite([0x32,m1&255,(m1>>>8)&255,(m1>>>16)&255,(m1>>>24)&255,m2&255,(m2>>>8)&255,(m2>>>16)&255,(m2>>>24)&255,...col(c),i?0:1])})}
 function gcTestLeds(){if(!GC.on)return;GC.test=Date.now();
- gcSend([{c:COL.hint,sq:['a4','b4']},{c:COL.mv,sq:['c4','d4']},{c:COL.thr,sq:['e4','f4']},{c:COL.to,sq:['g4','h4']}]);
- gcMsg('Lystest: rad 4 skal lyse a–b lilla, c–d blått, e–f rødt og g–h grønt i 5 sekunder. Stemmer ikke fargene eller rutene, si fra (og prøv «Kalibrer» hvis rutene er feil).','ok');
+ gcSend([{c:COL.hint,sq:['a4','b4']},{c:COL.mv,sq:['c4','d4']},{c:COL.thr,sq:['e4','f4']},{c:COL.to,sq:['g4','h4']},{c:COL.from,sq:['d5','e5']}]);
+ gcMsg('Lystest: rad 4 skal lyse a–b lilla, c–d blått, e–f rødt og g–h grønt, og d5–e5 oransje, i 5 sekunder. Stemmer ikke fargene eller rutene, si fra (og prøv «Kalibrer» hvis rutene er feil).','ok');
  setTimeout(()=>{GC.test=0;GC.ledKey=null;gcSoon()},5000)}
 function gcMsg(t,c){GC.msg=t;GC.cls=c||'';renderGC()}
 let wlP=false;function gcWake(){
