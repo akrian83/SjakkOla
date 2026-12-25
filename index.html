@@ -1243,7 +1243,9 @@ const same=(a,b)=>a&&b&&a.size===b.size&&[...a].every(x=>b.has(x));
 function gcWrite(bytes){if(!GC.on||!GC.rx)return;const d=new Uint8Array(bytes);GC.q=GC.q.then(()=>GC.rx.writeValueWithoutResponse?GC.rx.writeValueWithoutResponse(d):GC.rx.writeValue(d)).then(()=>{if(GC.wErr){GC.wErr='';renderGC()}}).catch(e=>{GC.wErr='Lyskommando feilet: '+(e?.message||e);renderGC()})}
 function gcNote(d){
  if(!d.length)return;const f=d[0];
- if(f===0x03&&d.length>=9){const s=new Set();for(let r=1;r<=8;r++)for(let c=1;c<=8;c++)if(d[r]&(1<<(c-1)))s.add(gcToSq(r,c));GC.phys=s;gcSoon();return}
+ if(f===0x03&&d.length>=9){const s=new Set();for(let r=1;r<=8;r++)for(let c=1;c<=8;c++)if(d[r]&(1<<(c-1)))s.add(gcToSq(r,c));const ch=!GC.phys||!same(GC.phys,s);GC.phys=s;
+  /* ny avlesning: sjekk om den viser et trekk som enkelt-signalene gikk glipp av */
+  if(ch&&!same(s,occ(cur()))){clearTimeout(GC.evT);GC.evT=setTimeout(gcEval,60)}else gcSoon();return}
  if(f===0x2A&&d.length>=4&&d[2]===0x01){GC.bat=d[3];renderGC();return}
  if(f>=0x31&&f<=0x38&&d.length>=3&&d[1]>=0x31&&d[1]<=0x38){
   const r=f-48,c=d[1]-48,down=d[2]===0x64;
@@ -1272,11 +1274,14 @@ function gcEval(){
  const L=GC.lastUser;
  if(L&&Date.now()-L.at<20000&&S.idx===L.idx+1&&posAt(S.idx-1)===L.fen){ms=gcMoves(L.fen,ph);
   if(ms.length===1){S.idx--;const r=userMove(ms[0].from,ms[0].to);if(r){GC.lastUser={fen:L.fen,at:Date.now(),idx:S.idx-1};update();return}S.idx++}}
+ /* ikke gjenkjent: be brettet om hele stillingen på nytt (et løft/nedsett kan ha blitt borte, f.eks. når en springer føres lavt over brettet) */
+ if(Date.now()-GC.lastDown<4000&&Date.now()-(GC.rsAt||0)>2500){GC.rsAt=Date.now();gcWrite([0x35])}
  gcSoon();
 }
 let gcQ=0;const gcSoon=()=>{if(GC.on&&!gcQ)gcQ=setTimeout(()=>{gcQ=0;gcLeds();renderGC()},120)};gcHook=()=>{gcSoon();pSoon()};
 /* farger for brettets lysdioder – grønt lyser mye sterkere enn rødt der, så oransje har lite grønt og lilla mye rødt */
-const COL={from:[255,28,0],to:[0,255,40],hint:[255,0,200],mv:[0,90,255],thr:[255,0,0],pcs:[0,255,40]};
+const COL={from:[255,28,0],to:[0,255,40],hint:[255,0,200],mv:[0,90,255],thr:[255,0,0],pcs:[0,255,40],chk:[255,0,0]};
+function chkSq(fen){try{const g=new Chess(fen);if(!g.in_check())return null;const k=turn(fen);for(const f of 'abcdefgh')for(let r=1;r<=8;r++){const pc=g.get(f+r);if(pc&&pc.type==='k'&&pc.color===k)return f+r}}catch(e){}return null}
 function gcPlan(){
  // hva brettet skal vise, og hvilken melding
  const fen=cur(),want=occ(fen),ph=GC.phys,P=[];let msg='',cls='';
@@ -1291,7 +1296,7 @@ function gcPlan(){
   if(hm){P.push([hm.slice(0,2),COL.hint]);if(PL.hint.lvl>1)P.push([hm.slice(2,4),COL.hint]);msg+=PL.hint.lvl>1?' Lilla = hint-trekket.':' Lilla = brikken du bør flytte.'}
   else{const bp=bestPicks(fen);if(bp.length){bp.forEach(b=>P.push([b.slice(0,2),COL.hint]));if(PS.bs==='move'){P.push([bp[0].slice(2,4),COL.hint]);msg+=' Lilla = beste brikke og trekk.'}else msg+=bp.length>1?' Lilla = de to beste brikkene – løft en, så lyser ruta den bør til lilla.':' Lilla = beste brikke – løft den, så lyser ruta den bør til lilla.'}}
   if(helpOn('pcs')&&myTurnHelp(fen)){const g2=new Chess(fen);const fr=new Set(g2.moves({verbose:true}).map(x=>x.from));fr.forEach(q=>P.push([q,COL.pcs]));if(fr.size)msg+=' Grønt = brikker du kan flytte.'}
-  if(helpOn('thr')&&!edit){const g3=new Chess(fen);if(g3.in_check()&&!g3.in_checkmate()){const kt=turn(fen);for(const f of 'abcdefgh')for(let r=1;r<=8;r++){const pc=g3.get(f+r);if(pc&&pc.type==='k'&&pc.color===kt)P.push([f+r,COL.thr])}msg+=' Sjakk – kongen lyser rødt.'}}
+
   const t=helpOn('thr')&&!edit&&threat(fen);if(t){P.push([t.uci.slice(0,2),COL.thr],[t.uci.slice(2,4),COL.thr]);msg+=' Rødt = motstanderens trussel.'}
   return{P,msg,cls}}
  if(S.idx>0&&same(ph,occ(posAt(S.idx-1)))){
@@ -1329,8 +1334,9 @@ function unsafe(fen,m){try{const g=new Chess(fen);if(!g.move({from:m.from,to:m.t
  return def?gain-mvv+(VAL[c.piece]||0)<0:gain-mvv<0}catch(e){return false}}
 function gcLeds(){
  if(!GC.on||GC.test)return;const{P,msg,cls}=gcPlan();GC.msg=msg;GC.cls=cls;
+ const ck=!edit&&chkSq(cur());if(ck&&GC.phys?.has(ck)){P.push([ck,COL.chk]);if(!/sjakk/i.test(msg))GC.msg=msg+(new Chess(cur()).in_checkmate()?' Sjakkmatt – kongen lyser rødt.':' Sjakk – kongen lyser rødt.')}
  /* én farge per rute: lilla (beste) > oransje/grønn (flytt) > rød > blå */
- const pri=c=>c===COL.hint?4:c===COL.from||c===COL.to?3:c===COL.thr?2:c===COL.pcs?1.5:1,one=new Map();for(const[q,c]of P){if(!/^[a-h][1-8]$/.test(q))continue;const o=one.get(q);if(!o||pri(c)>pri(o))one.set(q,c)}
+ const pri=c=>c===COL.chk?5:c===COL.hint?4:c===COL.from||c===COL.to?3:c===COL.thr?2:c===COL.pcs?1.5:1,one=new Map();for(const[q,c]of P){if(!/^[a-h][1-8]$/.test(q))continue;const o=one.get(q);if(!o||pri(c)>pri(o))one.set(q,c)}
  const groups=new Map();for(const[q,c]of one){const k=c.join();if(!groups.has(k))groups.set(k,{c,sq:new Set()});groups.get(k).sq.add(q)}
  const key=[...groups].map(([k,v])=>k+':'+[...v.sq].sort().join()).sort().join('|');if(key===GC.ledKey)return;GC.ledKey=key;
  if(!groups.size){gcWrite([0x32,0,0,0,0,0,0,0,0,0,0,0,1]);return}
@@ -1381,7 +1387,7 @@ async function gcConnect(){
   await tx.startNotifications();
   GC.on=true;GC.phys=null;GC.ledKey=null;gcMsg('Tilkoblet. Leser brettet…');
   gcWrite([0x35]);gcWrite([0x39]);
-  clearInterval(GC.poll);GC.poll=setInterval(()=>{if(GC.on&&Date.now()-GC.lastDown>4000)gcWrite([0x35])},8000);
+  clearInterval(GC.poll);GC.poll=setInterval(()=>{if(GC.on&&Date.now()-GC.lastDown>2500)gcWrite([0x35])},5000);
   setInterval(()=>GC.on&&gcWrite([0x39]),120000);
  }catch(e){say('Fikk ikke kontakt med brettet. Lukk GoChess-appen på andre enheter og prøv igjen. ('+String(e.message||e).slice(0,80)+')','warn');try{dev.gatt.disconnect()}catch(x){}}
  finally{$('gBoard').disabled=false;$('gBoard').textContent='Koble til brett';renderGC()}
