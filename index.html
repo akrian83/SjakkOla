@@ -454,7 +454,7 @@ function render(){
  let h='';
  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
   const q=sqAt(i,j),f=FILES.indexOf(q[0]),r=+q[1],p=b[q];
-  let c='sq '+((f+r)%2===0?'d':'l');
+  let c='sq '+((f+r)%2?'d':'l');
   if(last&&(q===last.from||q===last.to))c+=' last';
   if(q===sel)c+=' sel';if(S.idx===0&&flags.has(q))c+=' flag';if(q===chk)c+=' chk';if(p)c+=' has';
   h+=`<div class="${c}" data-sq="${q}">${j===0?`<span class="co r">${q[1]}</span>`:''}${i===7?`<span class="co f">${q[0]}</span>`:''}${p?pieceEl(p):''}${tg.has(q)?'<i class="dot"></i>':''}</div>`;
@@ -471,7 +471,7 @@ function render(){
 function mini(fen,last){
  const b=parse(fen);let h='';
  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const q=sqAt(i,j),f=FILES.indexOf(q[0]),r=+q[1],p=b[q];
-  h+=`<div class="${(f+r)%2===0?'d':'l'}${last&&(q===last.from||q===last.to)?' last':''}">${p?pieceEl(p):''}</div>`}
+  h+=`<div class="${(f+r)%2?'d':'l'}${last&&(q===last.from||q===last.to)?' last':''}">${p?pieceEl(p):''}</div>`}
  return h;
 }
 function arrow(u,col,w,op,num,dash){
