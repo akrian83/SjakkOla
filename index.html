@@ -273,7 +273,7 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--onm);min-height:3
 .hleg i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .hleg i.rb{background:linear-gradient(90deg,#2f7cf6,#f08c00,#14b8a6)}
 .app.empty #hBar{display:none}
-.hrow{margin-top:8px}.hrow+.hrow{border-top:1px solid var(--wal3);padding-top:8px}
+.bsrow{margin-top:10px;gap:8px}.hrow{margin-top:8px}.hrow+.hrow{border-top:1px solid var(--wal3);padding-top:8px}
 .hwho{font-weight:700;margin-bottom:6px}
 .hcust{margin-top:6px}.hcust summary{cursor:pointer;color:var(--onm);font-size:14px;font-weight:600;min-height:30px;display:flex;align-items:center}
 .hcust .chips{margin-top:6px}.chip.sm{min-height:36px;font-size:13.5px;padding:0 11px}
@@ -343,7 +343,7 @@ body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs 
     <div class="devbar" id="lDev" hidden><span id="lDevTxt"></span><button id="lBack" class="pri">Tilbake til partiet</button></div>
     <div class="devbar pwarn" id="pWarn" hidden><span id="pWarnTxt"></span><button id="pwUndo" class="pri">Angre trekket</button><button id="pwGo">Fortsett</button></div>
     <div class="gcbar" id="gcBar" hidden>
-     <div class="row"><span class="rd" id="gcDot"></span><b id="gcName">GoChess</b><span class="small" id="gcBat"></span><button id="gcHint" aria-pressed="false" title="Lys opp beste trekk på brettet">Hint på brettet</button><button id="gcCal" title="Bruk hvis lysene havner på feil ruter">Kalibrer</button><button id="gcNew" hidden>Nytt parti fra brettet</button><select id="gcLum" aria-label="Lysstyrke på brettet"><option value="100">Lys 100 %</option><option value="60">Lys 60 %</option><option value="30">Lys 30 %</option></select><button id="gcOff">Koble fra</button></div>
+     <div class="row"><span class="rd" id="gcDot"></span><b id="gcName">GoChess</b><span class="small" id="gcBat"></span><button id="gcHint" aria-pressed="false" title="Lys opp beste trekk på brettet">Hint på brettet</button><button id="gcTest" title="Sjekk at fargene og rutene stemmer">🔦 Test lys</button><button id="gcCal" title="Bruk hvis lysene havner på feil ruter">Kalibrer</button><button id="gcNew" hidden>Nytt parti fra brettet</button><select id="gcLum" aria-label="Lysstyrke på brettet"><option value="100">Lys 100 %</option><option value="60">Lys 60 %</option><option value="30">Lys 30 %</option></select><button id="gcOff">Koble fra</button></div>
      <p id="gcSt" role="status"></p>
     </div>
     <div class="tools" id="tools">
@@ -396,7 +396,7 @@ body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs 
      <div class="row"><input id="fen" aria-label="FEN" spellcheck="false" autocomplete="off"><button id="bFen">Last inn</button><button id="bCopy">Kopier</button></div>
     </div>
     <details class="card" id="cHelp"><summary><h2>❓ Hjelp og forklaring</h2></summary><div class="help">
-  <div><h3>Hjelp på brettet</h3><p>Under brettet velger du hva appen skal vise: 👆 <b>Mulige trekk</b> (løfter du en brikke på GoChess-brettet, lyser rutene den kan flytte til blått), 🔴 <b>Trusler</b> (rød pil: hva motstanderen truer med – og røde ruter/prikker der brikken du flytter kan bli slått), 💡 <b>Beste trekk</b> (lilla: beste brikke og hvor den skal), 📊 <b>Hvem leder</b> (måleren til venstre og scoren) og 🧠 <b>Planer</b> (fargede piler 1-2-3 og planene i panelet). Med GoChess-brettet lyser beste trekk lilla, mulige trekk blått og trusler rødt. I 1 mot 1 og mot datamaskinen gjelder valget bare det partiet. I nettpartier mot mennesker er hjelpen alltid av.</p></div>
+  <div><h3>Hjelp på brettet</h3><p>Under brettet velger du hva appen skal vise: 👆 <b>Mulige trekk</b> (løfter du en brikke på GoChess-brettet, lyser rutene den kan flytte til blått), 🔴 <b>Trusler</b> (rød pil: hva motstanderen truer med – og røde ruter/prikker der brikken du flytter kan bli slått), 💡 <b>Beste trekk</b> (lilla under beste brikke – løfter du den, lyser ruta den bør til lilla. Velg «Beste brikke + rute» for å se hele trekket med en gang), 📊 <b>Hvem leder</b> (måleren til venstre og scoren) og 🧠 <b>Planer</b> (fargede piler 1-2-3 og planene i panelet). Med GoChess-brettet lyser beste trekk lilla, mulige trekk blått og trusler rødt. I 1 mot 1 og mot datamaskinen gjelder valget bare det partiet. I nettpartier mot mennesker er hjelpen alltid av.</p></div>
   <div><h3>Trekksymbolene</h3><p>★ beste trekk · ! bra · ?! unøyaktig · ? feil · ?? bukk (grov feil).</p></div>
   <div><h3>Kontroller stillingen</h3><p>Bildelesingen kan bomme på enkeltbrikker. Ruter der den lokale kontrollen og Claude er uenige, får rød stiplet ramme. Rett med «Rediger»: velg brikke, klikk rute. Klikk samme brikke igjen for å fjerne.</p></div>
   <div><h3>Slik leses scoren</h3><p>Pluss er bra for hvit, minus for svart, i bønders verdi. #3 betyr matt i tre trekk. Trekkvurderingen måler hvor mye vinnersjansen faller sammenlignet med motorens beste trekk.</p></div>
@@ -535,7 +535,7 @@ function arrow(u,col,w,op,num,dash){
 function drawArrows(){
  const fen=cur();let h='';
  if(!edit){const t=helpOn('thr')&&threat(fen);if(t)h+=arrow(t.uci,'#e5383b',.13,.85);
-  const ab=autoBest(fen);if(ab&&!(helpOn('an')&&pick===0)&&!(PL.hint.fen===fen&&PL.hint.lvl))h+=arrow(ab,'#a855f7',.17,.92)}
+  const ab=autoBest(fen);if(ab&&!(helpOn('an')&&pick===0)&&!(PL.hint.fen===fen&&PL.hint.lvl)){if(PS.bs==='move')h+=arrow(ab,'#a855f7',.17,.92);else{const[x,y]=center(ab.slice(0,2));h+=`<circle cx="${x}" cy="${y}" r=".42" fill="none" stroke="#a855f7" stroke-width=".1"/>`}}}
  if(!edit&&!blindNow()){
   if(helpOn('an')){lines.forEach((l,n)=>{if(n!==pick&&l&&l.fen===fen&&l.pv[0])h+=arrow(l.pv[0],COLS[n],.11,.6)});
   const l=lines[pick];
@@ -970,7 +970,7 @@ function renderTabs(){
 function resetView(){stopAll();closePick();if(edit)$('bEdit').click();pick=0;sel=null;IMG=null;BOX=null;ctl?.abort();$('prevw').classList.remove('on');$('recRow').hidden=true;say('')}
 function switchTo(id){if(id===G.active)return;syncOut();resetView();G.active=id;const g=curGame();S=g.S;flags=new Set(g.flags||[]);if(g.live)g.live.unseen=false;update();showTab();tick()}
 const showTab=()=>requestAnimationFrame(()=>$('tabs').querySelector('.tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'}));
-function newGame(fen,name,src){syncOut();resetView();
+function newGame(fen,name,src){syncOut();resetView();if(typeof sayClear==="function")sayClear();
  const g={id:gid(),name,flags:[],S:src?JSON.parse(JSON.stringify(src)):{root:fen,moves:[],idx:0,flip:false}};
  G.games.push(g);G.active=g.id;S=g.S;flags=new Set();update();showTab();return g}
 const clock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -1240,7 +1240,7 @@ const gcToSq=(r,c)=>{const[a,b]=gcT(GC.map,r,c);return rc2sq(a,b)};
 function gcFromSq(sq){const R=+sq[1],C=FILES.indexOf(sq[0])+1;for(let r=1;r<=8;r++)for(let c=1;c<=8;c++){const[a,b]=gcT(GC.map,r,c);if(a===R&&b===C)return[r,c]}return[R,C]}
 const occ=fen=>new Set(Object.keys(parse(fen)));
 const same=(a,b)=>a&&b&&a.size===b.size&&[...a].every(x=>b.has(x));
-function gcWrite(bytes){if(!GC.on||!GC.rx)return;const d=new Uint8Array(bytes);GC.q=GC.q.then(()=>GC.rx.writeValueWithoutResponse?GC.rx.writeValueWithoutResponse(d):GC.rx.writeValue(d)).catch(()=>{})}
+function gcWrite(bytes){if(!GC.on||!GC.rx)return;const d=new Uint8Array(bytes);GC.q=GC.q.then(()=>GC.rx.writeValueWithoutResponse?GC.rx.writeValueWithoutResponse(d):GC.rx.writeValue(d)).then(()=>{if(GC.wErr){GC.wErr='';renderGC()}}).catch(e=>{GC.wErr='Lyskommando feilet: '+(e?.message||e);renderGC()})}
 function gcNote(d){
  if(!d.length)return;const f=d[0];
  if(f===0x03&&d.length>=9){const s=new Set();for(let r=1;r<=8;r++)for(let c=1;c<=8;c++)if(d[r]&(1<<(c-1)))s.add(gcToSq(r,c));GC.phys=s;gcSoon();return}
@@ -1288,7 +1288,7 @@ function gcPlan(){
   msg='Brettet stemmer med stillingen.';cls='ok';
   const hm=PL.hint.fen===fen&&PL.hint.lvl?hintMove():null;
   if(hm){P.push([hm.slice(0,2),COL.hint]);if(PL.hint.lvl>1)P.push([hm.slice(2,4),COL.hint]);msg+=PL.hint.lvl>1?' Lilla = hint-trekket.':' Lilla = brikken du bør flytte.'}
-  else{const b=autoBest(fen);if(b){P.push([b.slice(0,2),COL.hint],[b.slice(2,4),COL.hint]);msg+=' Lilla = beste brikke og trekk.'}}
+  else{const b=autoBest(fen);if(b){P.push([b.slice(0,2),COL.hint]);if(PS.bs==='move'){P.push([b.slice(2,4),COL.hint]);msg+=' Lilla = beste brikke og trekk.'}else msg+=' Lilla = beste brikke – løft den, så lyser ruta den bør til lilla.'}}
   const t=helpOn('thr')&&!edit&&threat(fen);if(t){P.push([t.uci.slice(0,2),COL.thr],[t.uci.slice(2,4),COL.thr]);msg+=' Rødt = motstanderens trussel.'}
   return{P,msg,cls}}
  if(S.idx>0&&same(ph,occ(posAt(S.idx-1)))){
@@ -1308,7 +1308,7 @@ function gcPlan(){
 function liftedSq(ph,want,fen){if(edit||ph.size!==want.size-1)return null;const miss=[...want].filter(q=>!ph.has(q));
  if(miss.length!==1||[...ph].some(q=>!want.has(q)))return null;let p=null;try{p=new Chess(fen).get(miss[0])}catch(e){}return p&&p.color===turn(fen)?miss[0]:null}
 function liftPlan(fen,sq){const mo=helpOn('moves'),th=helpOn('thr'),be=autoBest(fen);if(!mo&&!th&&!be)return{P:[],msg:'Brikke løftet.',cls:''};
- const g=new Chess(fen),ms=g.moves({square:sq,verbose:true}),P=[],seen=new Set();let nb=0,nr=0,np=0;
+ const g=new Chess(fen),ms=g.moves({square:sq,verbose:true}),P=[[sq,COL.to]],seen=new Set();let nb=0,nr=0,np=0;
  for(const m of ms){if(seen.has(m.to))continue;seen.add(m.to);
   if(be&&be.slice(0,2)===sq&&be.slice(2,4)===m.to){P.push([m.to,COL.hint]);np++;continue}
   if(th&&unsafe(fen,m)){P.push([m.to,COL.thr]);nr++;continue}
@@ -1325,13 +1325,24 @@ function unsafe(fen,m){try{const g=new Chess(fen);if(!g.move({from:m.from,to:m.t
  const def=g.moves({verbose:true}).some(x=>x.to===m.to);
  return def?gain-mvv+(VAL[c.piece]||0)<0:gain-mvv<0}catch(e){return false}}
 function gcLeds(){
- if(!GC.on)return;const{P,msg,cls}=gcPlan();GC.msg=msg;GC.cls=cls;
- const groups=new Map();for(const[q,c]of P){if(!/^[a-h][1-8]$/.test(q))continue;const k=c.join();if(!groups.has(k))groups.set(k,{c,sq:new Set()});groups.get(k).sq.add(q)}
+ if(!GC.on||GC.test)return;const{P,msg,cls}=gcPlan();GC.msg=msg;GC.cls=cls;
+ /* én farge per rute: lilla (beste) > oransje/grønn (flytt) > rød > blå */
+ const pri=c=>c===COL.hint?4:c===COL.from||c===COL.to?3:c===COL.thr?2:1,one=new Map();for(const[q,c]of P){if(!/^[a-h][1-8]$/.test(q))continue;const o=one.get(q);if(!o||pri(c)>pri(o))one.set(q,c)}
+ const groups=new Map();for(const[q,c]of one){const k=c.join();if(!groups.has(k))groups.set(k,{c,sq:new Set()});groups.get(k).sq.add(q)}
  const key=[...groups].map(([k,v])=>k+':'+[...v.sq].sort().join()).sort().join('|');if(key===GC.ledKey)return;GC.ledKey=key;
  if(!groups.size){gcWrite([0x32,0,0,0,0,0,0,0,0,0,0,0,1]);return}
- const b=[0x34];for(const{c,sq}of groups.values()){b.push(sq.size);for(const q of sq){const[r,cc]=gcFromSq(q);b.push((r<<4)|cc)}const k=(+PS.lum||100)/100;b.push(Math.round(c[0]*k),Math.round(c[1]*k),Math.round(c[2]*k))}
- gcWrite(b);
+ gcSend([...groups.values()].map(({c,sq})=>({c,sq:[...sq]})));
 }
+/* send fargegrupper til brettet. 0x34 hvis kommandoen er kort nok (≤20 byte – grensen for én Bluetooth-pakke på mange Android-enheter), ellers én 0x32 per farge */
+function gcSend(G){const k=(+PS.lum||100)/100,col=c=>[Math.round(c[0]*k),Math.round(c[1]*k),Math.round(c[2]*k)];
+ const b=[0x34];for(const{c,sq}of G){b.push(sq.length);for(const q of sq){const[r,cc]=gcFromSq(q);b.push((r<<4)|cc)}b.push(...col(c))}
+ if(b.length<=20){gcWrite(b);return}
+ G.forEach(({c,sq},i)=>{let m1=0,m2=0;for(const q of sq){const[r,cc]=gcFromSq(q);if(r<=4)m1=(m1|(1<<((r-1)*8+cc-1)))>>>0;else m2=(m2|(1<<((r-5)*8+cc-1)))>>>0}
+  gcWrite([0x32,m1&255,(m1>>>8)&255,(m1>>>16)&255,(m1>>>24)&255,m2&255,(m2>>>8)&255,(m2>>>16)&255,(m2>>>24)&255,...col(c),i?0:1])})}
+function gcTestLeds(){if(!GC.on)return;GC.test=Date.now();
+ gcSend([{c:COL.hint,sq:['a4','b4']},{c:COL.mv,sq:['c4','d4']},{c:COL.thr,sq:['e4','f4']},{c:COL.to,sq:['g4','h4']}]);
+ gcMsg('Lystest: rad 4 skal lyse a–b lilla, c–d blått, e–f rødt og g–h grønt i 5 sekunder. Stemmer ikke fargene eller rutene, si fra (og prøv «Kalibrer» hvis rutene er feil).','ok');
+ setTimeout(()=>{GC.test=0;GC.ledKey=null;gcSoon()},5000)}
 function gcMsg(t,c){GC.msg=t;GC.cls=c||'';renderGC()}
 let wlP=false;function gcWake(){
  if(GC.on&&'wakeLock' in navigator&&!GC.wl&&!wlP&&document.visibilityState==='visible'){wlP=true;navigator.wakeLock.request('screen').then(l=>{GC.wl=l;l.addEventListener('release',()=>{GC.wl=null})}).catch(()=>{}).finally(()=>{wlP=false})}
@@ -1342,7 +1353,7 @@ function renderGC(){
  $('gBoard').hidden=!DIRECT||GC.on;$('gcBar').hidden=!GC.on;if(!GC.on)return;
  $('gcName').textContent=GC.dev?.name||'GoChess';$('gcBat').textContent=GC.bat!=null?`Batteri ${GC.bat} %${GC.bat<=15?' – lad snart':''}`:'';$('gcBat').classList.toggle('lowbat',GC.bat!=null&&GC.bat<=15);$('gcLum').value=String(PS.lum||100);
  $('gcHint').setAttribute('aria-pressed',GC.hint);
- $('gcSt').textContent=GC.cal?'Kalibrering: løft bonden på e2 (hvit kongebonde) og sett den ned igjen.':GC.msg;$('gcSt').className=GC.cal?'warn':GC.cls;
+ $('gcSt').textContent=GC.cal?'Kalibrering: løft bonden på e2 (hvit kongebonde) og sett den ned igjen.':GC.wErr?GC.wErr+' – prøv å koble fra og til brettet.':GC.msg;$('gcSt').className=GC.cal||GC.wErr?'warn':GC.cls;
  const st=occ(START);$('gcNew').hidden=!(GC.phys&&same(GC.phys,st)&&!same(occ(cur()),st));
 }
 function btWhy(){const u=navigator.userAgent;
@@ -1381,7 +1392,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('gInsta
 addEventListener('appinstalled',()=>{instEv=null;$('gInstall').hidden=true});
 $('gInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('gInstall').hidden=true};
 $('gcOff').onclick=()=>{gcWrite([0x32,0,0,0,0,0,0,0,0,0,0,0,1]);GC.q.then(()=>{try{GC.dev?.gatt?.disconnect()}catch(e){}GC.on=false;renderGC()})};
-$('gcHint').onclick=()=>setHelp('hint');
+$('gcHint').onclick=()=>setHelp('hint');$('gcTest').onclick=gcTestLeds;
 $('gcCal').onclick=()=>{GC.cal=!GC.cal;renderGC()};
 $('gcNew').onclick=()=>{stopAll();newGame(START,'Brett '+new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'}));update()};
 /* ---------- spill og trening: Stockfish-motstander, oppgaver, åpninger, sjakkur, gjennomgang, Lichess, chess.com ---------- */
@@ -1418,6 +1429,7 @@ if(!PS.help||typeof PS.help!=='object')PS.help={moves:true,thr:true,hint:true,ev
 if(!PS.ghelp||typeof PS.ghelp!=='object')PS.ghelp=PS.hide===false?{...HON}:{...HOFF};
 if(!('moves' in PS.help))PS.help.moves=true;if(!('moves' in PS.ghelp))PS.ghelp.moves=true;
 if(!PS.ckhelp||typeof PS.ckhelp!=='object'||!PS.ckhelp.w)PS.ckhelp={w:{...PS.ghelp},b:{...PS.ghelp}};
+if(!PS.mv2){PS.mv2=1;PS.help.moves=true;PS.ghelp.moves=true;PS.ckhelp.w.moves=true;PS.ckhelp.b.moves=true;if(!PS.bs)PS.bs='piece';psave()}
 const HLV=[{n:'Ingen',i:'🚫',h:{}},{n:'Litt',i:'🙂',h:{moves:1,thr:1}},{n:'Mer',i:'💡',h:{moves:1,thr:1,hint:1}},{n:'Alt',i:'🧠',h:{moves:1,thr:1,hint:1,eval:1,an:1}}];
 const helpLvl=o=>HLV.findIndex(L=>HELPK.every(([k])=>!!o[k]===!!L.h[k]));
 /* 1 mot 1: egen hjelp for hvit og svart */
@@ -1439,7 +1451,7 @@ function autoBest(fen){if(!helpOn('hint')||edit)return null;const m=MODE();
  if(m?.t==='ai'&&!m.over&&turn(fen)!==m.color)return null;
  try{if(new Chess(fen).game_over())return null}catch(e){return null}
  return(lines[0]?.fen===fen?lines[0].pv[0]:getEval(fen)?.best)||null}
-function bestTxt(fen){const b=autoBest(fen);if(!b)return '';try{const x=new Chess(fen).move(mv(b));return x?` · 💡 beste trekk ${NS(x.san)}`:''}catch(e){return ''}}
+function bestTxt(fen){const b=autoBest(fen);if(!b)return '';try{const g=new Chess(fen);if(PS.bs!=='move'){const p=g.get(b.slice(0,2));return p?` · 💡 beste brikke: ${({p:'bonden',n:'springeren',b:'løperen',r:'tårnet',q:'dronningen',k:'kongen'})[p.type]} på ${b.slice(0,2)}`:''}const x=g.move(mv(b));return x?` · 💡 beste trekk ${NS(x.san)}`:''}catch(e){return ''}}
 function thrTxt(fen){const th=helpOn('thr')&&!edit&&threat(fen);return th?`🔴 Trussel: ${turn(fen)==='w'?'svart':'hvit'} vil spille ${NS(th.san)} om det får trekke`:''}
 function setHelp(k,ctx,lvl){const o=helpObj(ctx);if(!o)return;
  if(lvl!==undefined){const L=HLV[lvl];if(!L)return;HELPK.forEach(([x])=>o[x]=!!L.h[x])}
@@ -1462,10 +1474,13 @@ function renderHBar(){const el=$('hBar');if(!el)return;const c=helpCtx(),m=MODE(
  else if(m&&m.t==='clock'&&!m.over){const H=ckHelp(m),who=sd=>`${sd==='w'?'⚪':'⚫'} ${esc(sd==='w'?m.white||'Hvit':m.black||'Svart')}`;
   body=`<div class="hhd"><b>Hjelp per spiller</b><span class="small">vises bare når spilleren er i trekk</span></div>${['w','b'].map(sd=>helpRow(H[sd],sd,who(sd),c.side===sd?'· i trekk nå':'')).join('')}`}
  else body=`<div class="hhd"><b>Hjelp på brettet</b><span class="small">${c.game?'Gjelder dette partiet':'Velg hvor mye hjelp du vil ha'}</span></div>${helpRow(c.h)}`;
- const h=body+(leg?`<p class="hleg">${leg}</p>`:'');
+ const anyHint=m&&m.t==='clock'&&!m.over?['w','b'].some(sd=>ckHelp(m)[sd].hint):c.h?.hint;
+ const bs=anyHint&&!c.lock?`<div class="row bsrow"><span class="small">Lilla viser:</span><span class="chips"><button class="chip sm" data-bs="piece" aria-pressed="${PS.bs!=='move'}">Bare beste brikke</button><button class="chip sm" data-bs="move" aria-pressed="${PS.bs==='move'}">Beste brikke + rute</button></span></div>`:'';
+ const h=body+bs+(leg?`<p class="hleg">${leg}</p>`:'');
  if(el.innerHTML!==h)el.innerHTML=h}
 DESK.addEventListener?.('change',()=>placeH());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-help],[data-hlvl]');if(!b)return;if(b.dataset.hlvl!==undefined)setHelp(null,b.dataset.hctx,+b.dataset.hlvl);else setHelp(b.dataset.help,b.dataset.hctx)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bs]');if(!b)return;PS.bs=b.dataset.bs;psave();GC.ledKey=null;render();renderPlay()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('hcust'))HOPEN[d.dataset.hk]=d.open},true);
 
 const noEngine=()=>{const m=MODE();return !!(m&&m.t==='online'&&!m.over)};
@@ -1568,7 +1583,15 @@ function pUser(from,to){
 
 /* ---------- opplesning ---------- */
 const PCN={K:'konge',Q:'dronning',R:'tårn',B:'løper',N:'springer'};
-function say2(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* opplesning i kø: hvert trekk leses ferdig før neste starter */
+const SQ={q:[],cur:null,t:0};
+function say2(t,now){if(!('speechSynthesis' in window)||!t)return;if(now)sayClear();SQ.q.push(t);if(SQ.q.length>4)SQ.q.splice(0,SQ.q.length-4);if(!SQ.cur)sayNext()}
+function sayClear(){SQ.q=[];SQ.cur=null;clearTimeout(SQ.t);try{speechSynthesis.cancel()}catch(e){}}
+function sayNext(){clearTimeout(SQ.t);const t=SQ.q.shift();if(!t){SQ.cur=null;return}
+ try{const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';u.rate=.95;SQ.cur=u;
+  const done=()=>{if(SQ.cur!==u)return;SQ.cur=null;setTimeout(sayNext,120)};u.onend=done;u.onerror=done;
+  SQ.t=setTimeout(done,2500+t.length*110);/* reserve hvis nettleseren ikke melder at den er ferdig */
+  speechSynthesis.speak(u)}catch(e){SQ.cur=null}}
 function speak(san){if(!('speechSynthesis' in window)||!san)return;let t;
  if(san.startsWith('O-O-O'))t='lang rokade';else if(san.startsWith('O-O'))t='kort rokade';
  else{const p=PCN[san[0]]||'bonde',x=/x/.test(san),sq=(san.match(/[a-h][1-8]/g)||[]).pop()||'',pr=/=([QRBN])/.exec(san);
@@ -1833,7 +1856,7 @@ function pCls(){const m=MODE(),B=document.body.classList;B.toggle('blind',blindN
 $('pModes').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='li')frStatus(true);PL.tab=PL.tab===b.dataset.tab?null:b.dataset.tab;if(PL.tab==='li'&&LI.tok)liEvents();renderPlay()});
 $('cPlay').addEventListener('change',e=>{const el=e.target;
  if(el.dataset.act==='restore'&&el.files?.[0]){restore(el.files[0]);el.value='';return}
- const k=el.dataset.ps;if(!k)return;PS[k]=el.type==='checkbox'?el.checked:(typeof PS[k]==='number'?+el.value:el.value);psave();if(k==='speak'&&PS.speak)say2('Opplesning er på');if(k!=='cc'&&k!=='lifriend')renderPlay()});
+ const k=el.dataset.ps;if(!k)return;PS[k]=el.type==='checkbox'?el.checked:(typeof PS[k]==='number'?+el.value:el.value);psave();if(k==='speak'){if(PS.speak)say2('Opplesning er på',true);else sayClear()}if(k!=='cc'&&k!=='lifriend')renderPlay()});
 $('cPlay').addEventListener('input',e=>{const k=e.target.dataset.ps;if(k==='cc'||k==='lifriend'){PS[k]=e.target.value;psave()}});
 $('cPlay').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=e.target.dataset.ps;if(k==='cc')ccLoad();if(k==='lifriend')liFriend()});
 const pClick=e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.act,m=MODE(),g=curGame();
@@ -1843,7 +1866,7 @@ const pClick=e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPU
   lichessGame:()=>open('https://lichess.org/'+m.id,'_blank'),
   liQR:liShowQR,liCopy:liCopyShare,liTok:()=>{PL.liHelp=true;const v=$('liTok')?.value||'';const h=/#(.*)$/.exec(v);const q=h?new URLSearchParams(h[1]):null;liUseToken(q?.get('li')||v,q?.get('e'),!!q?.get('li'))},
   frAdd,frDel:()=>frDel(b.dataset.u),frCh:()=>{PS.lifriend=b.dataset.u;psave();liFriend()},
-  ccLoad,ccOpen:()=>ccOpen(+b.dataset.i),pgn:sharePGN,lichess:toLichess,backup,testSpeak:()=>say2('Springer til f 3, sjakk'),
+  ccLoad,ccOpen:()=>ccOpen(+b.dataset.i),pgn:sharePGN,lichess:toLichess,backup,testSpeak:()=>say2('Springer til f 3, sjakk',true),
   end:endMode,again:startAI,againClock:startClock,
   undo:()=>{if(!m)return;const n=m.t==='ai'&&turn(cur())===m.color&&S.idx>=2?2:1;pUndo(n)},undo1:()=>pUndo(1),
   ack:pwGo,

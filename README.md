@@ -45,3 +45,7 @@ Brytere under brettet (eller øverst i høyre kolonne på liggende skjerm): 👆
 - Stockfish er GPLv3, se `sf/COPYING-stockfish.txt`. Kildekode: https://github.com/official-stockfish/Stockfish og https://github.com/nmrugg/stockfish.js
 - chess.js og brikkebilder (cburnett, lichess) lastes fra CDN.
 - GoChess-protokollen er implementert ut fra Particulas offentlige protokollbeskrivelse; ingen kode fra deres SDK er kopiert. Ikke testet mot fysisk brett ennå.
+
+**Lys på GoChess-brettet når du løfter en brikke:** grønt = ruta brikken kom fra, blått = mulige trekk, rødt = der kan den bli slått, lilla = beste trekk. «Lilla viser» kan settes til *Bare beste brikke* (lilla under brikka – løft den, så lyser ruta den bør til lilla) eller *Beste brikke + rute*. «🔦 Test lys» i brett-linja viser alle fargene på rad 4. Lange lyskommandoer deles opp så de kommer fram på alle Android-nettbrett.
+
+**Opplesning:** trekkene leses opp i kø – hvert trekk leses ferdig før neste starter.
