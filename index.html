@@ -240,6 +240,28 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .blind #bThr{display:none}
 .pmode .tg.play,.pmode #gcHint,.pmode #sideSeg,.pmode #bEdit{display:none!important}
 .lowbat{color:var(--bad)!important}
+body.fs{overflow:hidden}
+body.fs .band.top{padding:8px max(12px,env(safe-area-inset-left,0px)) 8px max(12px,env(safe-area-inset-right,0px))}
+body.fs h1,body.fs .lede,body.fs .games,body.fs .gmeta,body.fs #livePick,body.fs .side,body.fs #palette,body.fs #liveBar{display:none!important}
+body.fs .wrap{max-width:none!important;display:block!important;height:auto!important}
+body.fs .app{display:block!important;margin:0!important;height:auto!important}
+body.fs .lcol{position:static!important;width:auto!important;display:flex;gap:18px;align-items:flex-start;justify-content:center;height:calc(100dvh - 16px)}
+body.fs #fsMain,body.fs #fsSide{display:flex!important;flex-direction:column;gap:8px;min-width:0}
+body.fs #fsSide{width:min(440px,38vw);max-height:100%;overflow:auto}
+body.fs #fsSide>*{margin-left:0!important;margin-right:0!important}
+body.fs .bwrap{grid-template-columns:22px var(--bs,520px)!important}
+body.fs .pl.pside{width:calc(var(--bs,520px) + 32px)!important;padding-left:32px}
+body.fs #fsBar .pclk b{font-size:clamp(30px,5vw,48px)}
+#fsBar:empty{display:none}
+body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs #fsSide .gcbar{padding-left:0!important;margin-left:0!important;width:auto!important;justify-content:flex-start}
+@media(orientation:portrait){body.fs .lcol{flex-direction:column;align-items:center}body.fs #fsSide{width:min(100%,calc(var(--bs,520px) + 32px));max-height:42vh}}
+.psub{margin:16px 0 4px;font-size:15px}
+.frs{display:flex;flex-direction:column;gap:6px}
+.frow{display:flex;align-items:center;gap:10px;background:var(--wal);border-radius:8px;padding:6px 10px;flex-wrap:wrap}
+.frow .small{flex:1;white-space:normal}
+.frow button{min-height:36px;font-size:14px}
+.fdot{width:10px;height:10px;border-radius:50%;background:#6b625a;flex:none}
+.fdot.on{background:#62d26f}.fdot.play{background:var(--acc)}
 .pwarn{border-color:var(--bad)!important;background:#4a1f1a!important}
 .pwarn #pWarnTxt{font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none !important}}
@@ -263,6 +285,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
   </section>
   <div class="app" id="app">
    <div class="lcol">
+    <div id="fsMain" hidden></div><div id="fsSide" hidden><div id="fsBar"></div></div>
     <div class="verdict"><span id="vEval" class="vev">…</span><div><span id="vTxt">Regner…</span><span id="vBest"></span><span id="vThr"></span></div></div>
     <div class="pl pside" id="pTop" hidden></div>
     <div class="bwrap" id="bwrap">
@@ -279,7 +302,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
     <div class="tools" id="tools">
      <div class="tg play"><button id="bBest" class="pri">Spill beste trekk</button><button id="bAuto" class="pri" aria-pressed="false">Spill videre</button></div>
      <div class="tg nav"><button id="bStart" title="Til utgangsstillingen" aria-label="Til start">⏮&#xFE0E;</button><button id="bBack" title="Ett trekk tilbake" aria-label="Tilbake">◀&#xFE0E;</button><button id="bFwd" title="Ett trekk fram" aria-label="Fram">▶&#xFE0E;</button><button id="bEnd" title="Til siste trekk" aria-label="Til slutt">⏭&#xFE0E;</button></div>
-     <div class="tg opt"><button id="bFlip">Snu brett</button><button id="bThr" aria-pressed="true">Vis trussel</button><button id="bEdit" aria-pressed="false">Rediger</button><span class="seg" role="group" aria-label="I trekk" id="sideSeg"><button id="tW">Hvit i trekk</button><button id="tB">Svart i trekk</button></span></div>
+     <div class="tg opt"><button id="bFs" title="Vis bare brettet, i fullskjerm">Fullskjerm</button><button id="bFlip">Snu brett</button><button id="bThr" aria-pressed="true">Vis trussel</button><button id="bEdit" aria-pressed="false">Rediger</button><span class="seg" role="group" aria-label="I trekk" id="sideSeg"><button id="tW">Hvit i trekk</button><button id="tB">Svart i trekk</button></span></div>
     </div>
     <div id="palette" hidden></div>
    </div>
@@ -1025,6 +1048,9 @@ const clkTxt=c=>c?c.replace(/^0:/,'').replace(/\.\d+$/,''):'';
 const DESK=matchMedia('(min-width:1000px) and (min-height:560px)');
 function fitBoard(){
  const app=$('app'),lc=document.querySelector('.lcol'),rs=document.documentElement.style;
+ if(document.body.classList.contains('fs')){const sd=$('fsSide'),port=innerHeight>innerWidth,ptb=($('pTop').hidden?0:$('pTop').offsetHeight+8)+($('pBot').hidden?0:$('pBot').offsetHeight+8);
+  const bs=port?Math.min(innerWidth-56,innerHeight-24-ptb-sd.offsetHeight-12):Math.min(innerHeight-24-ptb,innerWidth-56-sd.offsetWidth-18);
+  rs.setProperty('--bs',Math.floor(Math.max(200,bs))+'px');return}
  if(!DESK.matches||app.classList.contains('empty')){rs.removeProperty('--bs');return}
  for(let k=0;k<3;k++){
   const others=lc.offsetHeight-$('bwrap').offsetHeight,cur=parseFloat(rs.getPropertyValue('--bs'))||0;
@@ -1033,7 +1059,7 @@ function fitBoard(){
 }
 let fitQ=0;const fitSoon=()=>{if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitBoard()})};
 addEventListener('resize',fitSoon);DESK.addEventListener?.('change',fitSoon);
-if(window.ResizeObserver){const ro=new ResizeObserver(fitSoon);['app','liveBar','tools','palette','pTop','pBot','lDev','gcBar'].forEach(i=>$(i)&&ro.observe($(i)));ro.observe(document.querySelector('.verdict'))}
+if(window.ResizeObserver){const ro=new ResizeObserver(fitSoon);['app','liveBar','tools','palette','pTop','pBot','lDev','gcBar','fsSide'].forEach(i=>$(i)&&ro.observe($(i)));ro.observe(document.querySelector('.verdict'))}
 function placeLive(){const lb=$('liveBar');if(DESK.matches){const c=document.querySelector('.side .scol');if(lb.parentNode!==c)c.prepend(lb)}else if(lb.previousElementSibling!==$('palette'))$('palette').after(lb)}
 placeLive();DESK.addEventListener?.('change',placeLive);
 function renderLiveBar(){
@@ -1436,8 +1462,9 @@ async function toLichess(){const g=curGame();if(!g||!g.S.moves.length){pmsg('Spi
  pmsg('Sender partiet til Lichess…');
  try{const r=await fetch('https://lichess.org/api/import',{method:'POST',body:new URLSearchParams({pgn:toPGN(g)})});const j=await r.json();if(!r.ok||!j.url)throw 0;open(j.url,'_blank');pmsg('Partiet er åpnet i Lichess-analysen.','ok')}
  catch(e){pmsg('Fikk ikke sendt partiet til Lichess. Sjekk nettet, eller bruk «Lagre PGN».','bad')}}
-function backup(){syncOut();dl(JSON.stringify({sjakkola:1,G}),`sjakkola-partier-${new Date().toISOString().slice(0,10)}.json`,'application/json')}
+function backup(){syncOut();dl(JSON.stringify({sjakkola:1,G,friends:PS.friends||[]}),`sjakkola-partier-${new Date().toISOString().slice(0,10)}.json`,'application/json')}
 function restore(file){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result),list=(d.G?.games||[]).map(clean).filter(Boolean);if(!list.length)throw 0;
+ for(const f of(Array.isArray(d.friends)?d.friends:[]))if(f&&/^[\w-]{2,30}$/.test(f.u)&&!(PS.friends||[]).some(y=>y.u.toLowerCase()===f.u.toLowerCase()))(PS.friends=PS.friends||[]).push({u:f.u,n:String(f.n||'').slice(0,30)});psave();
  let n=0;for(const x of list){if(G.games.some(y=>y.id===x.id))x.id=gid();G.games.push(x);n++}save();pmsg(`${n} spill er hentet inn fra filen.`,'ok')}catch(e){pmsg('Filen kunne ikke leses som en SjakkOla-sikkerhetskopi.','bad')}};rd.readAsText(file)}
 
 /* ---------- start av moduser ---------- */
@@ -1544,7 +1571,7 @@ async function liAI(){if(!LI.tok)return;liEvents();const[t,i]=tcSplit(PS.litc);L
  catch(e){pmsg('Lichess: '+(e?.msg||'fikk ikke startet partiet'),'bad')}finally{LI.wait='';renderPlay()}}
 async function liFriend(){const u=PS.lifriend.trim();if(!LI.tok||!/^[\w-]{2,30}$/.test(u)){pmsg('Skriv inn et gyldig Lichess-brukernavn.','warn');return}liEvents();
  const[t,i]=tcSplit(PS.litc);const body=new URLSearchParams({rated:PS.lirated?'true':'false','clock.limit':t*60,'clock.increment':i});if(PS.licolor!=='random')body.set('color',PS.licolor);
- try{const j=await liApi('/api/challenge/'+encodeURIComponent(u),{method:'POST',body});LI.wait=`Venter på at ${u} godtar utfordringen…`;LI.chalOut=j.id||j.challenge?.id;renderPlay()}
+ try{const j=await liApi('/api/challenge/'+encodeURIComponent(u),{method:'POST',body});LI.wait=`Venter på at ${frName(u.toLowerCase(),u)} godtar utfordringen…`;LI.chalOut=j.id||j.challenge?.id;renderPlay()}
  catch(e){pmsg('Lichess: '+(e?.msg||'utfordringen feilet'),'bad')}}
 async function liAnswer(id,yes){try{await liApi(`/api/challenge/${id}/${yes?'accept':'decline'}`,{method:'POST'})}catch(e){pmsg('Lichess: '+(e?.msg||'feilet'),'bad')}LI.chal=LI.chal.filter(c=>c.id!==id);renderPlay()}
 
@@ -1594,14 +1621,15 @@ function setupHTML(t){
   <p class="small pnote">Eller velg et kjent parti:</p><div class="row pl">${FAMOUS.map((f,i)=>`<button data-act="rvFamous" data-i="${i}">${esc(f[0])} (${esc(f[3])})</button>`).join('')}</div>
   <p class="small pnote">Egne partier: hent fra chess.com, lim inn en Lichess-lenke under «Følg direkte», eller lim inn PGN der.</p>`;
  if(t==='li'){
-  if(!LI.tok)return `<p class="small pnote">Spill på Lichess med det fysiske brettet. Du logger inn hos Lichess og gir SjakkOla lov til å «spille partier med brett-API». Passordet ditt ser ikke appen.</p>${LI.err?`<p class="status bad">${esc(LI.err)}</p>`:''}<div class="row pl"><button class="pri" data-act="liLogin">Logg inn med Lichess</button></div>`;
-  return `<div class="row pl"><span>Innlogget som <b>${esc(LI.user||'?')}</b></span><button data-act="liLogout">Logg ut</button></div>
-  ${LI.chal.map(c=>`<div class="row pl pchal"><span><b>${esc(c.challenger?.name||'?')}</b> utfordrer deg (${esc(c.timeControl?.show||c.speed||'')})</span><button class="pri" data-act="liYes" data-i="${esc(c.id)}">Godta</button><button data-act="liNo" data-i="${esc(c.id)}">Avslå</button></div>`).join('')}
+  if(!LI.tok)return `<p class="small pnote">Spill på Lichess med det fysiske brettet. Du logger inn hos Lichess og gir SjakkOla lov til å «spille partier med brett-API». Passordet ditt ser ikke appen.</p>${LI.err?`<p class="status bad">${esc(LI.err)}</p>`:''}<div class="row pl"><button class="pri" data-act="liLogin">Logg inn med Lichess</button></div>${friendsHTML()}`;
+  return `<div class="row pl"><span>Innlogget som <b>${esc(LI.user||'?')}</b> – gi dette navnet til vennene dine</span><button data-act="liLogout">Logg ut</button></div>
+  ${LI.chal.map(c=>`<div class="row pl pchal"><span><b>${esc(frName(c.challenger?.id,c.challenger?.name))}</b> utfordrer deg (${esc(c.timeControl?.show||c.speed||'')})</span><button class="pri" data-act="liYes" data-i="${esc(c.id)}">Godta</button><button data-act="liNo" data-i="${esc(c.id)}">Avslå</button></div>`).join('')}
   <div class="pgrid"><label>Tid<select data-ps="litc">${opt(LITC.map(([a,b])=>[a+'+'+b,`${a}+${b}`]),PS.litc)}</select></label><label>Farge<select data-ps="licolor">${opt([['random','Tilfeldig'],['white','Hvit'],['black','Svart']],PS.licolor)}</select></label>
   <label>AI-nivå<select data-ps="liai">${opt([1,2,3,4,5,6,7,8].map(i=>[i,'Nivå '+i]),PS.liai)}</select></label></div>
   <div class="row pl"><label class="chk"><input type="checkbox" data-ps="lirated"${PS.lirated?' checked':''}> Ratet parti</label></div>
   ${LI.wait?`<div class="row pl"><span class="status warn">${esc(LI.wait)}</span><button data-act="liCancel">Avbryt</button></div>`:`<div class="row pl"><button class="pri" data-act="liSeek">Finn motstander</button><button data-act="liAI">Spill mot Lichess AI</button></div>
-  <div class="row pl"><input data-ps="lifriend" value="${esc(PS.lifriend)}" placeholder="Lichess-brukernavn" autocomplete="off" style="max-width:200px"><button data-act="liFriend">Utfordre</button></div>`}
+`}
+  ${friendsHTML()}
   <p class="small pnote">Lichess tillater brett-spill mot ukjente bare med 10 minutter eller mer. Under partiet er analyse, hint og trusselpil slått av – motorhjelp er juks på Lichess.</p>`}
  if(t==='cc'){const c=PL.cc,st=c?.stats;const rt=k=>st?.[k]?.last?.rating;
   return `<div class="row pl"><input data-ps="cc" value="${esc(PS.cc)}" placeholder="chess.com-brukernavn" autocomplete="off" style="max-width:220px"><button class="pri" data-act="ccLoad"${PL.busy==='cc'?' disabled':''}>${PL.busy==='cc'?'Henter…':'Hent partier'}</button></div>
@@ -1644,21 +1672,23 @@ function renderPlay(){
  $('pWarn').hidden=!(m&&m.pend&&S.idx===m.pend);pwText();
  $('pModes').querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',PL.tab===b.dataset.tab));
  $('pState').innerHTML=stateHTML(m)+(!m&&PL.msg?`<p class="status ${PL.cls}">${esc(PL.msg)}</p>`:'');
+ $('fsBar').innerHTML=document.body.classList.contains('fs')?$('pState').innerHTML:'';
  if(document.activeElement?.closest?.('#pSetup input[type=text],#pSetup input:not([type])'))return;
  $('pSetup').innerHTML=PL.tab?setupHTML(PL.tab):'';
 }
 function pCls(){const m=MODE();document.body.classList.toggle('blind',blindNow());document.body.classList.toggle('pmode',!!m&&m.t!=='review'&&!over(m))}
-$('pModes').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;PL.tab=PL.tab===b.dataset.tab?null:b.dataset.tab;if(PL.tab==='li'&&LI.tok)liEvents();renderPlay()});
+$('pModes').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='li')frStatus(true);PL.tab=PL.tab===b.dataset.tab?null:b.dataset.tab;if(PL.tab==='li'&&LI.tok)liEvents();renderPlay()});
 $('cPlay').addEventListener('change',e=>{const el=e.target;
  if(el.dataset.act==='restore'&&el.files?.[0]){restore(el.files[0]);el.value='';return}
  const k=el.dataset.ps;if(!k)return;PS[k]=el.type==='checkbox'?el.checked:(typeof PS[k]==='number'?+el.value:el.value);psave();if(k==='speak'&&PS.speak)say2('Opplesning er på');if(k!=='cc'&&k!=='lifriend')renderPlay()});
 $('cPlay').addEventListener('input',e=>{const k=e.target.dataset.ps;if(k==='cc'||k==='lifriend'){PS[k]=e.target.value;psave()}});
 $('cPlay').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=e.target.dataset.ps;if(k==='cc')ccLoad();if(k==='lifriend')liFriend()});
-$('cPlay').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.act,m=MODE(),g=curGame();
+const pClick=e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.act,m=MODE(),g=curGame();
  const A={startAI,startClock,startPuzzle,startOpen:()=>startOpen(+PS.op),rvThis:()=>startReview('this'),rvFamous:()=>startReview(b.dataset.i),
   liLogin,liLogout:()=>liLogout(false),liSeek,liAI,liFriend,liCancel:()=>{LI.seek?.abort();if(LI.chalOut){liApi(`/api/challenge/${LI.chalOut}/cancel`,{method:'POST'}).catch(()=>{});LI.chalOut=null}LI.wait='';renderPlay()},
   liYes:()=>liAnswer(b.dataset.i,true),liNo:()=>liAnswer(b.dataset.i,false),liResign:()=>confirm('Gi opp partiet?')&&liAct('resign'),liAbort:()=>liAct('abort'),liDrawOffer:()=>liAct('draw'),liDraw:()=>liAct('draw'),liNoDraw:()=>liAct('nodraw'),liClaim:()=>liAct('claim'),
   lichessGame:()=>open('https://lichess.org/'+m.id,'_blank'),
+  frAdd,frDel:()=>frDel(b.dataset.u),frCh:()=>{PS.lifriend=b.dataset.u;psave();liFriend()},
   ccLoad,ccOpen:()=>ccOpen(+b.dataset.i),pgn:sharePGN,lichess:toLichess,backup,testSpeak:()=>say2('Springer til f 3, sjakk'),
   end:endMode,again:startAI,againClock:startClock,
   undo:()=>{if(!m)return;const n=m.t==='ai'&&turn(cur())===m.color&&S.idx>=2?2:1;pUndo(n)},undo1:()=>pUndo(1),
@@ -1674,10 +1704,44 @@ $('cPlay').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   retry:()=>{if(!m||m.t!=='puzzle')return;S.moves=S.moves.slice(0,1);S.idx=1;m.step=0;m.done=false;m.reveal=false;update();pmsg('Prøv selv. «Hint» viser brikken som skal flyttes.')},
   openAgain:()=>{const i=OPEN.findIndex(o=>o[0]===m.name);startOpen(i<0?0:i,m.color)},
   openAI:()=>{if(!m)return;g.mode={t:'ai',color:m.color,lvl:+PS.lvl,hide:PS.hide,warn:PS.warn,white:m.color==='w'?'Deg':'Stockfish',black:m.color==='b'?'Deg':'Stockfish'};pmsg(`Fortsetter mot Stockfish nivå ${PS.lvl}.`);update()}};
- A[a]?.()});
+ A[a]?.()};
+$('cPlay').addEventListener('click',pClick);$('fsBar').addEventListener('click',pClick);
 function solLine(m){const c=new Chess(posAt(1));return m.sol.map(u=>{const x=c.move(mv(u));return x?NS(x.san):u}).join(', ')}
 function revealShow(m){const u=m.sol[m.step],x=u&&new Chess(cur()).move(mv(u));PL.hint={fen:cur(),lvl:2};
  pmsg(`Løsningen, trekk ${m.step+1} av ${m.sol.length}: ${m.step%2?'motstanderen svarer ':''}${x?NS(x.san):u} (blå pil${GC.on?' og blått lys på brettet':''}). Trykk «Spill trekket» når du har sett det.`,'ok');drawArrows();gcSoon()}
+/* ---------- fullskjerm ---------- */
+function setFs(on){const bd=document.body;if(on===bd.classList.contains('fs'))return;const M=$('fsMain'),Sd=$('fsSide'),v=document.querySelector('.verdict');
+ if(on){if(edit)$('bEdit').click();M.append($('pTop'),$('bwrap'),$('pBot'));Sd.prepend(v,$('lDev'),$('pWarn'),$('gcBar'),$('tools'));bd.classList.add('fs');M.hidden=Sd.hidden=false;
+  try{const r=document.documentElement.requestFullscreen?.({navigationUI:'hide'});r?.catch?.(()=>{})}catch(e){}}
+ else{$('palette').before(v,$('pTop'),$('bwrap'),$('pBot'),$('lDev'),$('pWarn'),$('gcBar'),$('tools'));bd.classList.remove('fs');M.hidden=Sd.hidden=true;
+  if(document.fullscreenElement)try{document.exitFullscreen().catch(()=>{})}catch(e){}}
+ $('bFs').textContent=on?'Lukk fullskjerm':'Fullskjerm';$('bFs').setAttribute('aria-pressed',on);renderPlay();fitSoon();setTimeout(fitSoon,300)}
+$('bFs').onclick=()=>setFs(!document.body.classList.contains('fs'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFs(false);fitSoon()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs'))setFs(false)});
+/* ---------- venneliste (Lichess-brukernavn, lagres på nettbrettet) ---------- */
+if(!Array.isArray(PS.friends))PS.friends=[];
+const FR={st:{},at:0};
+const frName=(id,fb)=>{const f=PS.friends.find(x=>x.u.toLowerCase()===String(id||'').toLowerCase());return f?(f.n?`${f.n} (${f.u})`:f.u):(fb||id||'?')};
+async function frStatus(force){if(!PS.friends.length||(!force&&Date.now()-FR.at<25000))return;FR.at=Date.now();
+ try{const r=await fetch('https://lichess.org/api/users/status?ids='+encodeURIComponent(PS.friends.map(f=>f.u).join(',')));if(!r.ok)return;
+  for(const x of await r.json())FR.st[x.id]=x.playing?'play':x.online?'on':'off';if(PL.tab==='li')renderPlay()}catch(e){}}
+setInterval(()=>{if(PL.tab==='li'&&!document.hidden)frStatus()},30000);
+async function frAdd(){const u=($('frU')?.value||'').trim(),n=($('frN')?.value||'').trim().slice(0,30);
+ if(!/^[\w-]{2,30}$/.test(u)){pmsg('Skriv inn et gyldig Lichess-brukernavn (bokstaver, tall, - og _).','warn');return}
+ if(PS.friends.some(f=>f.u.toLowerCase()===u.toLowerCase())){pmsg(`${u} er allerede i vennelisten.`,'warn');return}
+ if(LI.user&&u.toLowerCase()===LI.user.toLowerCase()){pmsg('Det er ditt eget brukernavn.','warn');return}
+ pmsg('Sjekker brukernavnet hos Lichess…');
+ try{const r=await fetch('https://lichess.org/api/user/'+encodeURIComponent(u));if(r.status===404){pmsg(`Fant ingen Lichess-bruker som heter ${u}.`,'bad');return}if(!r.ok)throw 0;const j=await r.json();
+  if(j.disabled||j.closed){pmsg(`Kontoen ${u} er stengt.`,'bad');return}
+  PS.friends.push({u:j.username||u,n});PS.friends.sort((a,b)=>(a.n||a.u).localeCompare(b.n||b.u,'nb'));psave();pmsg(`${n||j.username||u} er lagt til i vennelisten.`,'ok');frStatus(true)}
+ catch(e){pmsg('Fikk ikke sjekket brukernavnet. Krever nett.','bad')}}
+function frDel(u){const f=PS.friends.find(x=>x.u===u);if(!f||!confirm(`Fjerne ${f.n||f.u} fra vennelisten?`))return;PS.friends=PS.friends.filter(x=>x.u!==u);psave();renderPlay()}
+function friendsHTML(){const ST={on:'pålogget',play:'spiller nå',off:'ikke pålogget'};
+ return `<h3 class="psub">Venner</h3><div class="frs">${PS.friends.map(f=>{const st=FR.st[f.u.toLowerCase()]||'';
+  return `<div class="frow"><span class="fdot ${st}" title="${ST[st]||''}"></span><b>${esc(f.n||f.u)}</b><span class="small">${f.n?esc(f.u)+' · ':''}${ST[st]||'status ukjent'}</span>${LI.tok&&!LI.wait?`<button class="pri" data-act="frCh" data-u="${esc(f.u)}">Utfordre</button>`:''}<button data-act="frDel" data-u="${esc(f.u)}" aria-label="Fjern ${esc(f.n||f.u)}">×</button></div>`}).join('')||'<p class="small pnote">Ingen venner lagt til ennå.</p>'}</div>
+  <div class="row pl"><input id="frU" placeholder="Lichess-brukernavn" autocomplete="off" autocapitalize="off" style="max-width:190px"><input id="frN" placeholder="Navn (valgfritt)" autocomplete="off" style="max-width:160px"><button data-act="frAdd">Legg til venn</button></div>
+  <p class="small pnote">${LI.tok?'«Utfordre» bruker tid, farge og ratet/uratet fra valgene over. Vennen godtar i sin SjakkOla-app eller på lichess.org.':'Logg inn for å utfordre venner.'} Vennelisten lagres på dette nettbrettet og blir med i «Lagre alle spill til fil».</p>`}
 /* hint-trekket for gjeldende modus */
 function hintMove(){const m=MODE(),f=cur();if(!m)return null;
  if(m.t==='puzzle'&&!m.done)return m.sol[m.step]||null;
