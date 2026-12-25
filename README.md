@@ -20,19 +20,20 @@ Skjermen holdes våken så lenge brettet er tilkoblet.
 
 Lysene på brettet: oransje = ta bort brikken, grønn = sett en brikke her, blå = hint/gjetning, rød = trussel.
 
-## Spill og trening (kortet «Spill og trening»)
+## Spill og trening (kortet «Hva vil du gjøre?»)
 | Modus | Hva |
 |---|---|
-| Mot Stockfish | Nivå 1–8, velg farge. Analysen skjules til partiet er ferdig (valgfritt). Varsel ved feiltrekk med angre – sett brikken tilbake på brettet. Hint i to trinn. |
-| Oppgaver | Taktikkoppgaver fra Lichess etter tema og vanskelighet. Feil trekk lyser rødt. Teller løste og feil. |
-| Åpninger | Ni åpninger (Italiensk, Spansk, Dronninggambit, London, Najdorf, Fransk, Caro-Kann, Skandinavisk, Kongeindisk). Appen spiller motstanderen. |
-| To spillere | Sjakkur 5–30 min med tillegg, analyse etterpå. |
-| Gjennomgang | Gjett trekkene i eget eller kjent parti (Operapartiet, Det udødelige, Det eviggrønne). |
-| Lichess | Logg inn (OAuth) og spill på brettet: finn motstander (10 min+), Lichess AI eller utfordre en venn. Analyse og hint er av under partiet. |
-| Chess.com | Hent egne partier og rating (bare lesing – chess.com tillater ikke spill fra andre apper; bruk GoChess-appen for det). |
-| Mer | PGN-deling, åpne i Lichess-analyse, opplesning av trekk, sikkerhetskopi til fil. |
+| 🤖 Mot datamaskinen | Nivå 1–8, velg farge og hvilken hjelp som skal vises. Varsel ved bukk med angremulighet (avansert innstilling). |
+| ⚔️ 1 mot 1 | To spillere med sjakkur 5–30 min. Den ene kan spille på GoChess-brettet og den andre på skjermen. |
+| 🌍 Spill på nett | Lichess: finn motstander (10 min+), Lichess AI eller utfordre venner fra vennelisten. Motstanderen kan bruke lichess.org eller Lichess-appen. Innlogging kan overføres fra telefonen med QR-kode eller kode. |
+| 🧩 Oppgaver | Taktikkoppgaver fra Lichess etter vanskelighet og tema. Løsningen kan vises trekk for trekk. |
+| 📖 Åpninger | Ni åpninger. Feil trekk lyser rødt. |
+| 🏆 Gjett trekket | Gjett trekkene i eget eller kjent parti. |
+| 📥 Chess.com | Hent egne partier og rating (bare lesing). |
+| ⚙️ Mer | PGN-deling, Lichess-analyse, opplesning av trekk, sikkerhetskopi. |
 
-Brettlinja har lysstyrke (100/60/30 %) og varsler lavt batteri.
+### Hjelp på brettet
+Fire brytere under brettet (eller øverst i høyre kolonne på liggende skjerm): 🔴 Trusler, 💡 Beste trekk, 📊 Hvem leder, 🧠 Planer, og «Skru av alt». I 1 mot 1 og mot datamaskinen gjelder valget det enkelte partiet. Trusler og beste trekk lyser også på GoChess-brettet. I nettpartier mot mennesker er all hjelp alltid av.
 
 ## Filer
 - `index.html` – hele appen.
