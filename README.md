@@ -51,3 +51,5 @@ Brytere under brettet (eller øverst i høyre kolonne på liggende skjerm): 👆
 **Lys på GoChess-brettet når du løfter en brikke:** grønt = ruta brikken kom fra, blått = mulige trekk, rødt = der kan den bli slått, lilla = beste trekk. «Lilla viser» kan settes til *To beste brikker*, *Beste brikke* (lilla under brikka – løft den, så lyser ruta den bør til lilla) eller *Beste brikke + rute*. «🔦 Test lys» i brett-linja viser alle fargene på rad 4. Lange lyskommandoer deles opp så de kommer fram på alle Android-nettbrett.
 
 **Opplesning:** trekkene leses opp i kø – hvert trekk leses ferdig før neste starter.
+
+**Angre:** «↩️ Angre» finnes både mot datamaskinen og i 1 mot 1 (klokka går tilbake til den som skal trekke). Blar du tilbake med ◀ under et parti, kan du trykke «↩️ Spill videre herfra» – eller bare spille et trekk – så fjernes trekkene etter stillingen. På GoChess-brettet viser lysene hvordan brikkene skal settes tilbake etter en angring.

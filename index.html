@@ -1310,7 +1310,7 @@ function gcPlan(){
  out.slice(0,10).forEach(q=>P.push([q,COL.from]));inn.slice(0,10).forEach(q=>P.push([q,COL.to]));
  const n=out.length+inn.length;
  if(Date.now()-GC.lastDown<1500&&n<=3)return{P:[],msg:'',cls:''};
- msg=n>6&&!edit?`Sett opp stillingen som på skjermen (${n} ruter avviker, lysene viser opptil 10 av gangen): oransje = fjern brikken, grønn = sett en brikke her.`:edit?'Redigering: oransje = brikke som ikke står på skjermen, grønn = brikke som mangler på brettet.':`Brettet avviker på ${n} ${n===1?'rute':'ruter'}: oransje = fjern brikken, grønn = sett en brikke her.${out.length===1&&inn.length===1?' Ser du ikke et lovlig trekk? Sjekk om en brikke står litt utenfor ruten.':''}`;
+ msg=Date.now()-(GC.undoAt||0)<60000&&!edit&&n<=6?'Trekket er angret i appen – sett brikkene tilbake slik lysene viser: oransje = fjern brikken, grønn = sett en brikke her.':n>6&&!edit?`Sett opp stillingen som på skjermen (${n} ruter avviker, lysene viser opptil 10 av gangen): oransje = fjern brikken, grønn = sett en brikke her.`:edit?'Redigering: oransje = brikke som ikke står på skjermen, grønn = brikke som mangler på brettet.':`Brettet avviker på ${n} ${n===1?'rute':'ruter'}: oransje = fjern brikken, grønn = sett en brikke her.${out.length===1&&inn.length===1?' Ser du ikke et lovlig trekk? Sjekk om en brikke står litt utenfor ruten.':''}`;
  return{P,msg,cls:'warn'};
 }
 function liftedSq(ph,want,fen){if(edit||ph.size!==want.size-1)return null;const miss=[...want].filter(q=>!ph.has(q));
@@ -1556,17 +1556,23 @@ function pTick(){
   const synced=!GC.on||(GC.phys&&same(GC.phys,occ(fen)));
   if(synced){PL.busy='rv';setTimeout(()=>{PL.busy='';if(MODE()===m&&cur()===fen&&S.idx<S.moves.length){S.idx++;update()}},900)}}
 }
-function pUndo(n){const m=MODE();n=Math.min(n,S.idx);if(!n)return;S.moves=S.moves.slice(0,S.idx-n);S.idx-=n;if(m){m.pend=0;m.ack=0;if(m.over&&m.t!=='online'&&m.t!=='puzzle')m.over=''}PL.bad=null;AI.want=null;pmsg('Trekket er angret.');update()}
+function pUndo(n){const m=MODE();if(S.idx<S.moves.length){pFromHere();return}n=Math.min(n,S.idx);if(!n)return;clkPause(m);S.moves=S.moves.slice(0,S.idx-n);S.idx-=n;if(m){m.pend=0;m.ack=0;if(m.over&&m.t!=='online'&&m.t!=='puzzle')m.over=''}clkGo(m);PL.bad=null;AI.want=null;GC.lastUser=null;GC.undoAt=Date.now();pmsg(n>1?`${n} trekk er angret.`:'Trekket er angret.');update()}
+/* klokka ved angring: stopp løpende tid, start igjen for den som skal trekke */
+function clkPause(m){if(m?.t==='clock'&&m.run){m[m.run]-=Date.now()-m.at;m.run='w'}}
+function clkGo(m){if(m?.t==='clock'&&m.run&&!m.over){m.run=turn(cur());m.at=Date.now()}}
+/* spill videre fra stillingen du har bladd tilbake til: trekkene etter den fjernes */
+function pFromHere(){const m=MODE();const n=S.moves.length-S.idx;if(n<=0||!m||m.t==='online')return false;clkPause(m);S.moves=S.moves.slice(0,S.idx);m.pend=0;m.ack=0;if(m.over&&m.t!=='puzzle')m.over='';clkGo(m);PL.bad=null;AI.want=null;GC.lastUser=null;GC.ledKey=null;GC.undoAt=Date.now();pmsg(`${n} trekk er angret – dere spiller videre herfra.`);update();return true}
 const legalUci=(fen,from,to)=>{try{const c=new Chess(fen),x=c.move({from,to,promotion:'q'});return x?{c,x,u:from+to+(x.promotion||'')}:null}catch(e){return null}};
 
 /* kalles fra userMove før trekket spilles. undefined = vanlig trekk */
 function pUser(from,to){
  const g=curGame(),m=g?.mode;if(!m)return undefined;
  const fen=cur(),end=S.idx===S.moves.length,lu=legalUci(fen,from,to);if(!lu)return undefined;
- if(m.t==='ai'&&!m.over){if(!end)return pReject(from,to,'Gå til siste trekk før du spiller videre.');
+ if((m.t==='ai'||m.t==='clock')&&!m.over&&!end){if(turn(fen)!==(m.t==='ai'?m.color:turn(fen)))return pReject(from,to,'Det er Stockfish sitt trekk i denne stillingen. Bla ett trekk fram eller tilbake.');pFromHere()}
+ if(m.t==='ai'&&!m.over){
   if(m.pend)return pReject(from,to,'Angre eller fortsett først.');
   if(turn(fen)!==m.color)return pReject(from,to,'Vent – det er Stockfish sitt trekk.');return undefined}
- if(m.t==='clock'&&!m.over){if(!end)return pReject(from,to,'Gå til siste trekk først.');if(m.run===null&&!S.moves.length){m.run=turn(fen);m.at=Date.now()}return undefined}
+ if(m.t==='clock'&&!m.over){if(m.run===null&&!S.moves.length){m.run=turn(fen);m.at=Date.now()}return undefined}
  if(m.t==='puzzle'&&!m.done){
   if(!end)return pReject(from,to,'Gå til siste trekk først.');
   const want=m.sol[m.step],ok=lu.u===want||(lu.u.slice(0,4)===want.slice(0,4)&&!want[4])||(m.step===m.sol.length-1&&lu.c.in_checkmate());
@@ -1842,10 +1848,10 @@ function stateHTML(m){
  let h='',head='';
  if(m.t==='ai'){head=`🤖 Mot Stockfish nivå ${m.lvl} (${esc(LV[m.lvl]?.n||'')}) · du har ${colN(m.color)}`;
   h=m.over?`<p class="status ok">Partiet er ferdig: ${esc(m.over)}. Analysen vises nå.</p><div class="row pl">${btn('again','🔁 Nytt parti','pri')}${btn('end','🏠 Avslutt')}</div>`
-   :`<div class="row pl">${m.pend?btn('undo1','↩️ Angre','pri')+btn('ack','Fortsett'):btn('undo','↩️ Angre')+hintB}${btn('resignAI','🏳️ Gi opp')}${btn('end','🏠 Avslutt')}</div>`}
- else if(m.t==='clock'){head=`⚔️ 1 mot 1 · ${m.min?m.min+'+'+m.inc:'uten klokke'}`;h=clocksHTML(m)+(m.over?`<p class="status ok">${esc(m.over)}</p><div class="row pl">${btn('againClock','🔁 Nytt parti','pri')}${btn('end','🏠 Avslutt')}</div>`:`<div class="row pl">${m.min?btn('pauseClock',m.run?'⏸ Pause':'▶ Start klokka'):''}${btn('end','🏠 Avslutt')}</div>`)}
+   :`<div class="row pl">${m.pend?btn('undo1','↩️ Angre','pri')+btn('ack','Fortsett'):S.idx<S.moves.length?btn('fromHere','↩️ Spill videre herfra','pri'):btn('undo','↩️ Angre')+hintB}${btn('resignAI','🏳️ Gi opp')}${btn('end','🏠 Avslutt')}</div>`}
+ else if(m.t==='clock'){head=`⚔️ 1 mot 1 · ${m.min?m.min+'+'+m.inc:'uten klokke'}`;h=clocksHTML(m)+(m.over?`<p class="status ok">${esc(m.over)}</p><div class="row pl">${btn('againClock','🔁 Nytt parti','pri')}${btn('end','🏠 Avslutt')}</div>`:`<div class="row pl">${S.idx<S.moves.length?btn('fromHere','↩️ Spill videre herfra','pri'):S.idx?btn('undo','↩️ Angre'):''}${m.min?btn('pauseClock',m.run?'⏸ Pause':'▶ Start klokka'):''}${btn('end','🏠 Avslutt')}</div>`)}
  else if(m.t==='puzzle'){head=`🧩 Oppgave ${esc(m.id)} · rating ${esc(m.rating||'?')} · ${m.color==='w'?'hvit':'svart'} i trekk`;
-  h=`<p class="small pnote">${esc((m.themes||[]).join(' · '))}</p>${m.done?`<p class="pnote"><b>Løsning:</b> ${esc(solLine(m))}</p>`:''}<div class="row pl">${m.done?btn('startPuzzle','🧩 Neste oppgave','pri')+btn('replay','Vis igjen')+btn('retry','Prøv selv igjen'):m.reveal?btn('solveStep','Spill trekket ▶','pri'):hintB+btn('solve','Vis løsningen')}${btn('end','🏠 Avslutt')}</div>`}
+  h=`<p class="small pnote">${esc((m.themes||[]).join(' · '))}</p>${m.done?`<p class="pnote"><b>Løsning:</b> ${esc(solLine(m))}</p>`:''}<div class="row pl">${m.done?btn('startPuzzle','🧩 Neste oppgave','pri')+btn('replay','Vis igjen')+btn('retry','Prøv selv igjen'):m.reveal?btn('solveStep','Spill trekket ▶','pri')+btn('retry','Prøv selv igjen'):hintB+btn('solve','Vis løsningen')}${btn('end','🏠 Avslutt')}</div>`}
  else if(m.t==='open'){head=`📖 Åpning: ${esc(m.name)} · du har ${colN(m.color)} · trekk ${Math.min(S.idx,m.line.length)} av ${m.line.length}`;
   h=`<div class="row pl">${m.done?btn('openAgain','Øv igjen','pri')+btn('openAI','Spill videre mot Stockfish'):hintB}${btn('end','🏠 Avslutt')}</div>`}
  else if(m.t==='review'){head=`Gjennomgang${m.white?`: ${esc(m.white)} – ${esc(m.black)}`:''}${m.info?' · '+esc(m.info):''} · trekk ${S.idx} av ${S.moves.length} · riktige ${m.ok||0}, feil ${m.bad||0}`;
@@ -1882,7 +1888,7 @@ const pClick=e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPU
   frAdd,frDel:()=>frDel(b.dataset.u),frCh:()=>{PS.lifriend=b.dataset.u;psave();liFriend()},
   ccLoad,ccOpen:()=>ccOpen(+b.dataset.i),pgn:sharePGN,lichess:toLichess,backup,testSpeak:()=>say2('Springer til f 3, sjakk',true),
   end:endMode,again:startAI,againClock:startClock,
-  undo:()=>{if(!m)return;const n=m.t==='ai'&&turn(cur())===m.color&&S.idx>=2?2:1;pUndo(n)},undo1:()=>pUndo(1),
+  undo:()=>{if(!m)return;const n=m.t==='ai'&&turn(cur())===m.color&&S.idx>=2?2:1;pUndo(n)},undo1:()=>pUndo(1),fromHere:()=>pFromHere(),
   ack:pwGo,
   toggleHide:()=>setHelp('all'),
   setPS:()=>{const k=b.dataset.k,v=b.dataset.v;PS[k]=typeof PS[k]==='number'?+v:v;psave();renderPlay()},
