@@ -273,6 +273,10 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--onm);min-height:3
 .hleg i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 .hleg i.rb{background:linear-gradient(90deg,#2f7cf6,#f08c00,#14b8a6)}
 .app.empty #hBar{display:none}
+.hrow{margin-top:8px}.hrow+.hrow{border-top:1px solid var(--wal3);padding-top:8px}
+.hwho{font-weight:700;margin-bottom:6px}
+.hcust{margin-top:6px}.hcust summary{cursor:pointer;color:var(--onm);font-size:14px;font-weight:600;min-height:30px;display:flex;align-items:center}
+.hcust .chips{margin-top:6px}.chip.sm{min-height:36px;font-size:13.5px;padding:0 11px}
 .qrbox{background:#fff;padding:10px;border-radius:12px;width:min(260px,100%);margin-top:10px}.qrbox svg{display:block;width:100%;height:auto}
 .side #hBar{margin:0}
 body.fs #fsSide .hbar{margin-left:0}
@@ -959,7 +963,7 @@ function snap(){syncOut();return{G}}
 function thumb(g){const fen=g.S.idx?g.S.moves[g.S.idx-1].fen:g.S.root,b=parse(fen);let h='';
  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const q=g.S.flip?FILES[7-j]+(i+1):FILES[j]+(8-i),f=j,p=b[q];h+=`<div class="${(i+j)%2?'d':'l'}">${p?pieceEl(p):''}</div>`}return h}
 function renderTabs(){
- $('tabs').innerHTML=G.games.map(g=>{const fen=g.S.idx?g.S.moves[g.S.idx-1].fen:g.S.root,blank=fen.startsWith('8/8/8/8/8/8/8/8 '),M=g.mode,hideE=M&&(M.t==='online'?!M.over:M.t==='puzzle'?!M.done:M.t==='open'?!M.done&&!M.over:M.t!=='review'&&!M.over&&!(M.help?M.help.eval:!M.hide)),e=blank||hideE?null:getEval(fen),n=g.S.moves.length;
+ $('tabs').innerHTML=G.games.map(g=>{const fen=g.S.idx?g.S.moves[g.S.idx-1].fen:g.S.root,blank=fen.startsWith('8/8/8/8/8/8/8/8 '),M=g.mode,hideE=M&&(M.t==='online'?!M.over:M.t==='puzzle'?!M.done:M.t==='open'?!M.done&&!M.over:M.t!=='review'&&!M.over&&!(M.help?(M.help.w?M.help.w.eval&&M.help.b.eval:M.help.eval):!M.hide)),e=blank||hideE?null:getEval(fen),n=g.S.moves.length;
   return `<div class="tab${g.id===G.active?' on':''}" data-g="${esc(g.id)}"><button class="go" data-go="${esc(g.id)}"${g.id===G.active?' aria-current="true"':''}><span class="thumb cg-wrap">${thumb(g)}</span><span><span class="tname">${g.live&&g.live.unseen?'<i class="new"></i>':''}${esc(g.name)}</span><span class="tsub">${g.live?liveSub(g):(blank&&!n?'Tomt – last opp bilde':n?n+' halvtrekk':'Ingen trekk')}${e?' · '+evShort(e):''}</span></span></button><button class="x" data-del="${esc(g.id)}" aria-label="Slett ${esc(g.name)}" title="Slett spill">×</button></div>`}).join('');
  const g=curGame();if(g&&document.activeElement!==$('gname'))$('gname').value=g.name;
 }
@@ -1410,15 +1414,23 @@ const over=m=>!!(m&&m.over);
 /* ---------- hjelp på brettet: trusler, beste trekk, hvem leder, planer ---------- */
 const HELPK=[['moves','👆','Mulige trekk'],['thr','🔴','Trusler'],['hint','💡','Beste trekk'],['eval','📊','Hvem leder'],['an','🧠','Planer']];
 const HOFF={moves:false,thr:false,hint:false,eval:false,an:false},HON={moves:true,thr:true,hint:true,eval:true,an:true};
-if(!PS.help||typeof PS.help!=='object')PS.help={thr:true,hint:!!GC.hint,eval:true,an:true};
+if(!PS.help||typeof PS.help!=='object')PS.help={moves:true,thr:true,hint:true,eval:true,an:true};
 if(!PS.ghelp||typeof PS.ghelp!=='object')PS.ghelp=PS.hide===false?{...HON}:{...HOFF};
 if(!('moves' in PS.help))PS.help.moves=true;if(!('moves' in PS.ghelp))PS.ghelp.moves=true;
+if(!PS.ckhelp||typeof PS.ckhelp!=='object'||!PS.ckhelp.w)PS.ckhelp={w:{...PS.ghelp},b:{...PS.ghelp}};
+const HLV=[{n:'Ingen',i:'🚫',h:{}},{n:'Litt',i:'🙂',h:{moves:1,thr:1}},{n:'Mer',i:'💡',h:{moves:1,thr:1,hint:1}},{n:'Alt',i:'🧠',h:{moves:1,thr:1,hint:1,eval:1,an:1}}];
+const helpLvl=o=>HLV.findIndex(L=>HELPK.every(([k])=>!!o[k]===!!L.h[k]));
+/* 1 mot 1: egen hjelp for hvit og svart */
+function ckHelp(m){if(!m.help||typeof m.help!=='object')m.help=m.hide?{...HOFF}:{...HON};if(!m.help.w){const f={...HOFF,...m.help};m.help={w:{...f},b:{...f}}}return m.help}
+function helpObj(ctx){const m=MODE();if(ctx==='g')return PS.ghelp;if(ctx==='gw'||ctx==='gb')return PS.ckhelp[ctx[1]];
+ if(ctx==='w'||ctx==='b')return m&&m.t==='clock'?ckHelp(m)[ctx]:null;return helpCtx().h}
 function helpCtx(){const m=MODE();
  if(m&&!m.over){
   if(m.t==='online')return{lock:'🔒 Nettparti mot et menneske: all hjelp er av. Motorhjelp regnes som juks på Lichess.'};
   if(m.t==='puzzle'&&!m.done)return{lock:'🧩 Oppgave: bruk «Hint»-knappen hvis du står fast.'};
   if(m.t==='open'&&!m.done)return{lock:'📖 Åpningstrening: bruk «Hint»-knappen hvis du står fast.'};
-  if(m.t==='ai'||m.t==='clock'){if(!m.help||typeof m.help!=='object')m.help=m.hide?{...HOFF}:{...HON};return{h:m.help,game:true}}}
+  if(m.t==='clock'){const sd=turn(cur());return{h:ckHelp(m)[sd],game:true,side:sd}}
+  if(m.t==='ai'){if(!m.help||typeof m.help!=='object')m.help=m.hide?{...HOFF}:{...HON};return{h:m.help,game:true}}}
  return{h:PS.help}}
 function helpOn(k){const c=helpCtx();return !!(c.h&&c.h[k])}
 function blindNow(){return !helpOn('eval')&&!helpOn('an')}
@@ -1429,24 +1441,32 @@ function autoBest(fen){if(!helpOn('hint')||edit)return null;const m=MODE();
  return(lines[0]?.fen===fen?lines[0].pv[0]:getEval(fen)?.best)||null}
 function bestTxt(fen){const b=autoBest(fen);if(!b)return '';try{const x=new Chess(fen).move(mv(b));return x?` · 💡 beste trekk ${NS(x.san)}`:''}catch(e){return ''}}
 function thrTxt(fen){const th=helpOn('thr')&&!edit&&threat(fen);return th?`🔴 Trussel: ${turn(fen)==='w'?'svart':'hvit'} vil spille ${NS(th.san)} om det får trekke`:''}
-function setHelp(k,ctx){const o=ctx==='g'?PS.ghelp:helpCtx().h;if(!o)return;
- if(k==='all'){const any=HELPK.some(([x])=>o[x]);HELPK.forEach(([x])=>o[x]=!any)}else if(k in o)o[k]=!o[k];
- const m=MODE();if(ctx!=='g'&&m&&o===m.help)m.hide=!o.eval&&!o.an;
- psave();if(ctx==='g'){renderPlay();return}
+function setHelp(k,ctx,lvl){const o=helpObj(ctx);if(!o)return;
+ if(lvl!==undefined){const L=HLV[lvl];if(!L)return;HELPK.forEach(([x])=>o[x]=!!L.h[x])}
+ else if(k==='all'){const any=HELPK.some(([x])=>o[x]);HELPK.forEach(([x])=>o[x]=!any)}else if(k in o)o[k]=!o[k];
+ const m=MODE();if(m&&m.t==='ai'&&o===m.help)m.hide=!o.eval&&!o.an;
+ psave();if(ctx&&ctx[0]==='g'){renderPlay();return}
  save();GC.ledKey=null;render();renderPlay()}
-function helpChips(ctx){const c=ctx==='g'?{h:PS.ghelp}:helpCtx();
- if(c.lock)return `<p class="small hlock">${esc(c.lock)}</p>`;
- const any=HELPK.some(([k])=>c.h[k]),hc=ctx?` data-hctx="${ctx}"`:'';
- return `<div class="chips">${HELPK.map(([k,i,t])=>`<button class="chip" data-help="${k}"${hc} aria-pressed="${!!c.h[k]}">${i} ${t}</button>`).join('')}<button class="chip ghost" data-help="all"${hc}>${any?'🙈 Skru av alt':'👀 Skru på alt'}</button></div>`}
+const HOPEN={};
+function helpRow(o,ctx,label,note){const lv=helpLvl(o),hc=ctx?` data-hctx="${ctx}"`:'',op=HOPEN[ctx||'cur']||lv<0;
+ return `<div class="hrow">${label?`<div class="hwho">${label}${note?` <span class="small">${note}</span>`:''}</div>`:''}<div class="chips">${HLV.map((L,i)=>`<button class="chip" data-hlvl="${i}"${hc} aria-pressed="${lv===i}">${L.i} ${L.n}</button>`).join('')}</div>
+  <details class="hcust" data-hk="${ctx||'cur'}"${op?' open':''}><summary>Tilpass${lv<0?' (egendefinert)':''}</summary><div class="chips">${HELPK.map(([k,i,t])=>`<button class="chip sm" data-help="${k}"${hc} aria-pressed="${!!o[k]}">${i} ${t}</button>`).join('')}</div></details></div>`}
+function helpChips(ctx){const c=ctx==='g'?{h:PS.ghelp}:helpCtx();if(c.lock)return `<p class="small hlock">${esc(c.lock)}</p>`;return helpRow(c.h,ctx)}
 function placeH(){const el=$('hBar');if(document.body.classList.contains('fs'))return;
  if(DESK.matches){const c=document.querySelector('.side .scol');if(el.parentNode!==c||c.firstElementChild!==el&&!(c.firstElementChild===$('liveBar')&&$('liveBar').nextElementSibling===el)){const lb=$('liveBar');lb.parentNode===c?lb.after(el):c.prepend(el)}}
  else if(el.previousElementSibling!==$('tools'))$('tools').after(el)}
-function renderHBar(){const el=$('hBar');if(!el)return;const c=helpCtx();placeH();
- const leg=c.h?[c.h.thr&&'<span><i style="background:#e5383b"></i>trussel</span>',c.h.moves&&GC.on&&'<span><i style="background:#2f7cf6"></i>mulige trekk (løft en brikke)</span>',c.h.hint&&'<span><i style="background:#a855f7"></i>beste brikke og trekk</span>',c.h.an&&'<span><i class="rb"></i>planer (1-2-3 = rekkefølgen)</span>',GC.on&&(c.h.thr||c.h.hint)&&'<span>💡 samme farger lyser på brettet</span>'].filter(Boolean).join(''):'';
- const h=`<div class="hhd"><b>Hjelp på brettet</b><span class="small">${c.game?'Gjelder dette partiet':c.lock?'':'Velg hva du vil se'}</span></div>${helpChips()}${leg?`<p class="hleg">${leg}</p>`:''}`;
+function renderHBar(){const el=$('hBar');if(!el)return;const c=helpCtx(),m=MODE();placeH();
+ const leg=c.h?[c.h.moves&&GC.on&&'<span><i style="background:#2f7cf6"></i>mulige trekk (løft en brikke)</span>',c.h.thr&&'<span><i style="background:#e5383b"></i>trussel / kan bli slått</span>',c.h.hint&&'<span><i style="background:#a855f7"></i>beste brikke og trekk</span>',c.h.an&&'<span><i class="rb"></i>planer (1-2-3 = rekkefølgen)</span>'].filter(Boolean).join(''):'';
+ let body;
+ if(c.lock)body=`<div class="hhd"><b>Hjelp på brettet</b></div><p class="small hlock">${esc(c.lock)}</p>`;
+ else if(m&&m.t==='clock'&&!m.over){const H=ckHelp(m),who=sd=>`${sd==='w'?'⚪':'⚫'} ${esc(sd==='w'?m.white||'Hvit':m.black||'Svart')}`;
+  body=`<div class="hhd"><b>Hjelp per spiller</b><span class="small">vises bare når spilleren er i trekk</span></div>${['w','b'].map(sd=>helpRow(H[sd],sd,who(sd),c.side===sd?'· i trekk nå':'')).join('')}`}
+ else body=`<div class="hhd"><b>Hjelp på brettet</b><span class="small">${c.game?'Gjelder dette partiet':'Velg hvor mye hjelp du vil ha'}</span></div>${helpRow(c.h)}`;
+ const h=body+(leg?`<p class="hleg">${leg}</p>`:'');
  if(el.innerHTML!==h)el.innerHTML=h}
 DESK.addEventListener?.('change',()=>placeH());
-document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(b)setHelp(b.dataset.help,b.dataset.hctx)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-help],[data-hlvl]');if(!b)return;if(b.dataset.hlvl!==undefined)setHelp(null,b.dataset.hctx,+b.dataset.hlvl);else setHelp(b.dataset.help,b.dataset.hctx)});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('hcust'))HOPEN[d.dataset.hk]=d.open},true);
 
 const noEngine=()=>{const m=MODE();return !!(m&&m.t==='online'&&!m.over)};
 const colN=c=>c==='w'?'hvit':'svart';
@@ -1579,8 +1599,9 @@ function restore(file){const rd=new FileReader();rd.onload=()=>{try{const d=JSON
 function startAI(){const c=PS.color==='random'?(Math.random()<.5?'w':'b'):PS.color;
  const g=newGame(START,`Mot Stockfish nivå ${PS.lvl}`);g.mode={t:'ai',color:c,lvl:+PS.lvl,help:{...PS.ghelp},hide:!PS.ghelp.eval&&!PS.ghelp.an,warn:PS.warn,white:c==='w'?'Deg':'Stockfish nivå '+PS.lvl,black:c==='b'?'Deg':'Stockfish nivå '+PS.lvl};
  S.flip=c==='b';AI.w?.postMessage('ucinewgame');PL.tab=null;pmsg(c==='w'?'Du har hvit. Gjør første trekk.':'Du har svart. Stockfish begynner.');update()}
-function startClock(){const[a,b]=PS.tc.split('+').map(Number);const g=newGame(START,`Parti ${a}+${b}`);
- g.mode={t:'clock',min:a,inc:b,w:a*60000,b:a*60000,run:null,at:0,help:{...PS.ghelp},hide:!PS.ghelp.eval&&!PS.ghelp.an,white:'Hvit',black:'Svart'};PL.tab=null;pmsg('Klokka starter når hvit har gjort første trekk.');update()}
+function startClock(){const[a,b]=PS.tc.split('+').map(Number);const W=(PS.ckw||'').trim()||'Hvit',B=(PS.ckb||'').trim()||'Svart';
+ const g=newGame(START,(PS.ckw||PS.ckb)?`${W} – ${B}`.slice(0,60):a?`Parti ${a}+${b}`:'Parti uten klokke');
+ g.mode={t:'clock',min:a,inc:b,w:a*60000,b:a*60000,run:null,at:0,help:{w:{...PS.ckhelp.w},b:{...PS.ckhelp.b}},hide:false,white:W,black:B};PL.tab=null;pmsg(a?'Klokka starter når hvit har gjort første trekk.':`${W} (hvit) begynner.`);update()}
 async function startPuzzle(){
  PL.busy='pz';pmsg('Henter oppgave fra Lichess…');
  try{const r=await fetch(`https://lichess.org/api/puzzle/next?angle=${encodeURIComponent(PS.theme)}&difficulty=${encodeURIComponent(PS.diff)}`,{cache:'no-store'});if(!r.ok)throw{s:r.status};
@@ -1710,23 +1731,24 @@ const fmtC=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),m=Math.floor(s/60);
 function clockNow(m){if(m.t==='clock'){const w=m.w-(m.run==='w'&&!m.over?Date.now()-m.at:0),b=m.b-(m.run==='b'&&!m.over?Date.now()-m.at:0);return{w,b,run:m.over?null:m.run}}
  const side=turn(cur()),el=m.over||!S.moves.length?0:Date.now()-m.at;return{w:m.wt-(side==='w'?el:0),b:m.bt-(side==='b'?el:0),run:m.over||S.moves.length<2?null:side}}
 function clocksHTML(m){const c=clockNow(m),top=S.flip?'w':'b',bot=S.flip?'b':'w';
- const one=s=>`<div class="pclk${c.run===s?' on':''}${c[s]<20000?' low':''}" data-clk="${s}"><span>${esc(s==='w'?(m.white||'Hvit'):(m.black||'Svart'))}</span><b>${fmtC(c[s])}</b></div>`;
+ const nt=m.t==='clock'&&!m.min,tt=turn(cur());
+ const one=s=>`<div class="pclk${(nt?!m.over&&tt===s:c.run===s)?' on':''}${!nt&&c[s]<20000?' low':''}" data-clk="${s}"><span>${esc(s==='w'?(m.white||'Hvit'):(m.black||'Svart'))}</span><b>${nt?(!m.over&&tt===s?'I trekk':'–'):fmtC(c[s])}</b></div>`;
  return `<div class="pclks">${one(top)}${one(bot)}</div>`}
 function pwText(){const m=MODE();if(!m?.pend)return;const left=Math.max(0,Math.ceil((15000-(Date.now()-(m.pendAt||Date.now())))/1000));
  $('pWarnTxt').textContent=`Bukk (??): ${NS(S.moves[m.pend-1]?.san||'')}. Angre og prøv et bedre trekk – sett brikken tilbake på brettet eller trykk «Angre trekket». Fortsetter av seg selv om ${left} s.`}
 function pwGo(){const m=MODE();if(m?.pend){m.ack=m.pend;m.pend=0;PL.msg='';save();renderPlay();gcSoon();pTick()}}
 $('pwUndo').onclick=()=>pUndo(1);$('pwGo').onclick=pwGo;
 setInterval(()=>{const m=MODE();if(m?.pend){if(Date.now()-(m.pendAt||0)>15000)pwGo();else pwText()}},500);
-setInterval(()=>{const m=MODE();if(!m||(m.t!=='clock'&&m.t!=='online'))return;const c=clockNow(m);
+setInterval(()=>{const m=MODE();if(!m||(m.t!=='clock'&&m.t!=='online')||(m.t==='clock'&&!m.min))return;const c=clockNow(m);
  document.querySelectorAll('[data-clk]').forEach(el=>{const s=el.dataset.clk;el.querySelector('b').textContent=fmtC(c[s]);el.classList.toggle('on',c.run===s);el.classList.toggle('low',c[s]<20000)});
- if(m.t==='clock'&&!m.over&&c.run&&c[c.run]<=0){m[c.run]=0;m.over=(c.run==='w'?'0-1':'1-0')+` · tiden gikk ut for ${colN(c.run)}`;save();renderPlay();render();analyze();if(PS.speak)say2('Tiden er ute')}},200);
+ if(m.t==='clock'&&m.min&&!m.over&&c.run&&c[c.run]<=0){m[c.run]=0;m.over=(c.run==='w'?'0-1':'1-0')+` · tiden gikk ut for ${colN(c.run)}`;save();renderPlay();render();analyze();if(PS.speak)say2('Tiden er ute')}},200);
 const opt=(list,v)=>list.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
 function setupHTML(t){
  const chip=(k,v,t)=>`<button class="chip" data-act="setPS" data-k="${k}" data-v="${esc(String(v))}" aria-pressed="${String(PS[k])===String(v)}">${t}</button>`;
  const LVI=['🐣','🙂','😎','💪','🏅','🔥','🧠','👑'];
  if(t==='ai')return `<span class="slab">Hvor sterk skal datamaskinen være?</span><div class="lvls">${LV.slice(1).map((l,i)=>`<button data-act="setPS" data-k="lvl" data-v="${i+1}" aria-pressed="${+PS.lvl===i+1}"><span>${LVI[i]} Nivå ${i+1}</span><small>${l.n}</small></button>`).join('')}</div>
   <span class="slab">Du spiller</span><div class="chips">${chip('color','w','⚪ Hvit')}${chip('color','b','⚫ Svart')}${chip('color','random','🎲 Tilfeldig')}</div>
-  <span class="slab">Hjelp på brettet</span>${helpChips('g')}<p class="small pnote">Kan skrus av og på underveis med knappene under brettet.</p>
+  <span class="slab">Hvor mye hjelp vil du ha?</span>${helpRow(PS.ghelp,'g')}<p class="small pnote">Litt = mulige trekk og trusler · Mer = også beste trekk · Alt = også hvem som leder og planer. Kan endres underveis.</p>
   <div class="row pl"><button class="pri big" data-act="startAI">▶ Start partiet</button></div>
   <details class="adv"><summary>⚙️ Avanserte innstillinger</summary>
    <div class="row pl"><label class="chk"><input type="checkbox" data-ps="warn"${PS.warn?' checked':''}> Varsle ved bukk (??) og la meg angre</label></div>
@@ -1739,8 +1761,11 @@ function setupHTML(t){
  if(t==='op')return `<span class="slab">Hvilken åpning vil du lære?</span><div class="pgrid"><label>Åpning<select data-ps="op">${opt(OPEN.map((o,i)=>[i,`${o[0]} (${colN(o[1])})`]),PS.op)}</select></label></div>
   <div class="row pl"><button class="pri big" data-act="startOpen">📖 Øv på åpningen</button></div><p class="small pnote">Appen spiller motstanderens trekk. Spiller du noe annet enn åpningen, lyser det rødt og du kan prøve igjen.</p>`;
  if(t==='ck')return `<p class="small pnote" style="margin:0 0 4px">To spillere på samme brett – GoChess-brettet eller skjermen. Klokka bytter av seg selv når et trekk er gjort.</p>
-  <span class="slab">Tid per spiller</span><div class="chips">${TCS.map(([a,b])=>chip('tc',a+'+'+b,`${a<=5?'⚡':a<=10?'⏱️':'🐢'} ${a} min${b?' + '+b+' s':''}`)).join('')}</div>
-  <span class="slab">Hjelp på brettet</span>${helpChips('g')}<p class="small pnote">Hjelpen gjelder begge spillerne og kan skrus av og på underveis med knappene under brettet. Alt av = vanlig parti.</p>
+  <span class="slab">Tid per spiller</span><div class="chips">${TCS.map(([a,b])=>chip('tc',a+'+'+b,`${a<=5?'⚡':a<=10?'⏱️':'🐢'} ${a} min${b?' + '+b+' s':''}`)).join('')}${chip('tc','0+0','♾️ Uten klokke')}</div>
+  <span class="slab">Spillere (valgfritt)</span><div class="row pl" style="margin-top:0"><input data-ps="ckw" value="${esc(PS.ckw||'')}" placeholder="⚪ Hvit, f.eks. Pappa" autocomplete="off" maxlength="20" style="max-width:200px"><input data-ps="ckb" value="${esc(PS.ckb||'')}" placeholder="⚫ Svart, f.eks. Ola" autocomplete="off" maxlength="20" style="max-width:200px"></div>
+  <span class="slab">Hvor mye hjelp får hver spiller?</span>
+  ${helpRow(PS.ckhelp.w,'gw','⚪ '+esc(PS.ckw||'Hvit'))}${helpRow(PS.ckhelp.b,'gb','⚫ '+esc(PS.ckb||'Svart'))}
+  <p class="small pnote">Hjelpen vises bare når spilleren som får den, er i trekk – så den voksne ser ikke barnets hint, og omvendt. Litt = mulige trekk og trusler · Mer = også beste trekk · Alt = også hvem som leder og planer. Kan endres underveis.</p>
   <div class="row pl"><button class="pri big" data-act="startClock">▶ Start 1 mot 1</button></div>`;
  if(t==='rv')return `<p class="small pnote" style="margin:0 0 8px">Spill gjennom et parti og gjett neste trekk før det vises. Du får poeng for hvert riktige trekk.</p><div class="pgrid"><label>Gjett trekkene til<select data-ps="rv">${opt([['both','Begge'],['w','Hvit'],['b','Svart']],PS.rv)}</select></label></div>
   <div class="row pl"><button class="pri" data-act="rvThis">Gå gjennom dette spillet</button></div>
@@ -1781,7 +1806,7 @@ function stateHTML(m){
  if(m.t==='ai'){head=`🤖 Mot Stockfish nivå ${m.lvl} (${esc(LV[m.lvl]?.n||'')}) · du har ${colN(m.color)}`;
   h=m.over?`<p class="status ok">Partiet er ferdig: ${esc(m.over)}. Analysen vises nå.</p><div class="row pl">${btn('again','🔁 Nytt parti','pri')}${btn('end','🏠 Avslutt')}</div>`
    :`<div class="row pl">${m.pend?btn('undo1','↩️ Angre','pri')+btn('ack','Fortsett'):btn('undo','↩️ Angre')+hintB}${btn('resignAI','🏳️ Gi opp')}${btn('end','🏠 Avslutt')}</div>`}
- else if(m.t==='clock'){head=`⚔️ 1 mot 1 · ${m.min}+${m.inc}`;h=clocksHTML(m)+(m.over?`<p class="status ok">${esc(m.over)}</p><div class="row pl">${btn('againClock','🔁 Nytt parti','pri')}${btn('end','🏠 Avslutt')}</div>`:`<div class="row pl">${btn('pauseClock',m.run?'⏸ Pause':'▶ Start klokka')}${btn('end','🏠 Avslutt')}</div>`)}
+ else if(m.t==='clock'){head=`⚔️ 1 mot 1 · ${m.min?m.min+'+'+m.inc:'uten klokke'}`;h=clocksHTML(m)+(m.over?`<p class="status ok">${esc(m.over)}</p><div class="row pl">${btn('againClock','🔁 Nytt parti','pri')}${btn('end','🏠 Avslutt')}</div>`:`<div class="row pl">${m.min?btn('pauseClock',m.run?'⏸ Pause':'▶ Start klokka'):''}${btn('end','🏠 Avslutt')}</div>`)}
  else if(m.t==='puzzle'){head=`🧩 Oppgave ${esc(m.id)} · rating ${esc(m.rating||'?')} · ${m.color==='w'?'hvit':'svart'} i trekk`;
   h=`<p class="small pnote">${esc((m.themes||[]).join(' · '))}</p>${m.done?`<p class="pnote"><b>Løsning:</b> ${esc(solLine(m))}</p>`:''}<div class="row pl">${m.done?btn('startPuzzle','🧩 Neste oppgave','pri')+btn('replay','Vis igjen')+btn('retry','Prøv selv igjen'):m.reveal?btn('solveStep','Spill trekket ▶','pri'):hintB+btn('solve','Vis løsningen')}${btn('end','🏠 Avslutt')}</div>`}
  else if(m.t==='open'){head=`📖 Åpning: ${esc(m.name)} · du har ${colN(m.color)} · trekk ${Math.min(S.idx,m.line.length)} av ${m.line.length}`;

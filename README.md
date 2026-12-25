@@ -24,7 +24,7 @@ Lysene på brettet: oransje = ta bort brikken, grønn = sett en brikke her, blå
 | Modus | Hva |
 |---|---|
 | 🤖 Mot datamaskinen | Nivå 1–8, velg farge og hvilken hjelp som skal vises. Varsel ved bukk med angremulighet (avansert innstilling). |
-| ⚔️ 1 mot 1 | To spillere med sjakkur 5–30 min. Den ene kan spille på GoChess-brettet og den andre på skjermen. |
+| ⚔️ 1 mot 1 | To spillere med sjakkur 5–30 min eller uten klokke, med navn. Egen hjelp per spiller (Ingen/Litt/Mer/Alt eller tilpasset) – vises bare når den spilleren er i trekk. Den ene kan spille på GoChess-brettet og den andre på skjermen. |
 | 🌍 Spill på nett | Lichess: finn motstander (10 min+), Lichess AI eller utfordre venner fra vennelisten. Motstanderen kan bruke lichess.org eller Lichess-appen. Innlogging kan overføres fra telefonen med QR-kode eller kode. |
 | 🧩 Oppgaver | Taktikkoppgaver fra Lichess etter vanskelighet og tema. Løsningen kan vises trekk for trekk. |
 | 📖 Åpninger | Ni åpninger. Feil trekk lyser rødt. |
