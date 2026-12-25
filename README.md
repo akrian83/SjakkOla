@@ -33,7 +33,7 @@ Lysene på brettet: oransje = ta bort brikken, grønn = sett en brikke her, blå
 | ⚙️ Mer | PGN-deling, Lichess-analyse, opplesning av trekk, sikkerhetskopi. |
 
 ### Hjelp på brettet
-Fire brytere under brettet (eller øverst i høyre kolonne på liggende skjerm): 🔴 Trusler, 💡 Beste trekk, 📊 Hvem leder, 🧠 Planer, og «Skru av alt». I 1 mot 1 og mot datamaskinen gjelder valget det enkelte partiet. Trusler og beste trekk lyser også på GoChess-brettet. I nettpartier mot mennesker er all hjelp alltid av.
+Brytere under brettet (eller øverst i høyre kolonne på liggende skjerm): 👆 Mulige trekk (løft en brikke på GoChess-brettet: blått = lovlige ruter), 🔴 Trusler (rød pil, og rødt der brikken kan bli slått), 💡 Beste trekk (lilla: beste brikke og målrute), 📊 Hvem leder, 🧠 Planer, og «Skru av alt». I 1 mot 1 og mot datamaskinen gjelder valget det enkelte partiet. Trusler og beste trekk lyser også på GoChess-brettet. I nettpartier mot mennesker er all hjelp alltid av.
 
 ## Filer
 - `index.html` – hele appen.

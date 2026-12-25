@@ -51,6 +51,8 @@ h2{font-size:18px;line-height:1.2}
 .sq.chk{background:radial-gradient(circle,#ff3b30 0,#e0302888 40%,transparent 72%) !important}
 piece{position:absolute;inset:0;display:block;background-size:cover;pointer-events:none}
 .dot{position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(20,30,40,.28);pointer-events:none}
+.dot.bad{background:rgba(229,56,59,.8)}.dot.best{background:rgba(168,85,247,.9)}
+.sq.has .dot.bad{border-color:rgba(229,56,59,.9);background:none}.sq.has .dot.best{border-color:rgba(168,85,247,.95);background:none}
 .sq.has .dot{left:4%;top:4%;width:92%;height:92%;background:none;border:5px solid rgba(20,30,40,.28)}
 .co{position:absolute;font-size:clamp(9px,1.6vw,12px);font-weight:600;pointer-events:none;line-height:1}
 .co.r{left:3px;top:3px}.co.f{right:3px;bottom:2px}
@@ -269,7 +271,7 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--onm);min-height:3
 .hlock{margin:0;white-space:normal}
 .hleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--onm);margin:8px 0 0}
 .hleg i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
-.hleg i.rb{background:linear-gradient(90deg,#f2c94c,#62d26f,#c86bfa)}
+.hleg i.rb{background:linear-gradient(90deg,#2f7cf6,#f08c00,#14b8a6)}
 .app.empty #hBar{display:none}
 .qrbox{background:#fff;padding:10px;border-radius:12px;width:min(260px,100%);margin-top:10px}.qrbox svg{display:block;width:100%;height:auto}
 .side #hBar{margin:0}
@@ -390,7 +392,7 @@ body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs 
      <div class="row"><input id="fen" aria-label="FEN" spellcheck="false" autocomplete="off"><button id="bFen">Last inn</button><button id="bCopy">Kopier</button></div>
     </div>
     <details class="card" id="cHelp"><summary><h2>❓ Hjelp og forklaring</h2></summary><div class="help">
-  <div><h3>Hjelp på brettet</h3><p>Under brettet velger du hva appen skal vise: 🔴 <b>Trusler</b> (rød pil: hva motstanderen truer med), 💡 <b>Beste trekk</b> (blå pil), 📊 <b>Hvem leder</b> (måleren til venstre og scoren) og 🧠 <b>Planer</b> (fargede piler 1-2-3 og planene i panelet). Med GoChess-brettet lyser trusler rødt og beste trekk blått. I 1 mot 1 og mot datamaskinen gjelder valget bare det partiet. I nettpartier mot mennesker er hjelpen alltid av.</p></div>
+  <div><h3>Hjelp på brettet</h3><p>Under brettet velger du hva appen skal vise: 👆 <b>Mulige trekk</b> (løfter du en brikke på GoChess-brettet, lyser rutene den kan flytte til blått), 🔴 <b>Trusler</b> (rød pil: hva motstanderen truer med – og røde ruter/prikker der brikken du flytter kan bli slått), 💡 <b>Beste trekk</b> (lilla: beste brikke og hvor den skal), 📊 <b>Hvem leder</b> (måleren til venstre og scoren) og 🧠 <b>Planer</b> (fargede piler 1-2-3 og planene i panelet). Med GoChess-brettet lyser beste trekk lilla, mulige trekk blått og trusler rødt. I 1 mot 1 og mot datamaskinen gjelder valget bare det partiet. I nettpartier mot mennesker er hjelpen alltid av.</p></div>
   <div><h3>Trekksymbolene</h3><p>★ beste trekk · ! bra · ?! unøyaktig · ? feil · ?? bukk (grov feil).</p></div>
   <div><h3>Kontroller stillingen</h3><p>Bildelesingen kan bomme på enkeltbrikker. Ruter der den lokale kontrollen og Claude er uenige, får rød stiplet ramme. Rett med «Rediger»: velg brikke, klikk rute. Klikk samme brikke igjen for å fjerne.</p></div>
   <div><h3>Slik leses scoren</h3><p>Pluss er bra for hvit, minus for svart, i bønders verdi. #3 betyr matt i tre trekk. Trekkvurderingen måler hvor mye vinnersjansen faller sammenlignet med motorens beste trekk.</p></div>
@@ -409,7 +411,7 @@ const NAMES={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const SAMPLE='r2k1b1r/p1q2Qpp/n1p1p3/1p1nN3/3P4/1B6/PPPB1P1P/2KR4 w - - 0 1';
 const SF='https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.asm.js',SF19='sf/stockfish-19-lite-single.js';
-const COLS=['#2f7cf6','#f08c00','#c45ce0'],AUTO_D=14,HD=12,PLIES=8;
+const COLS=['#2f7cf6','#f08c00','#14b8a6'],AUTO_D=14,HD=12,PLIES=8;
 
 let S={root:SAMPLE,moves:[],idx:0,flip:false},G={games:[],active:null},undoG=null,undoT=0;
 let gcHook=null,edit=false,tool='Q',sel=null,dragFrom=null,flags=new Set(),lines=[],sample=null,canImg=false,pick=0,auto=false,anim=0;
@@ -492,16 +494,16 @@ function autoName(fen,l,sans,fens){
 const sqAt=(i,j)=>S.flip?FILES[7-j]+(i+1):FILES[j]+(8-i);
 function center(sq){const f=FILES.indexOf(sq[0]),r=+sq[1];return S.flip?[7-f+.5,r-.5]:[f+.5,8-r+.5]}
 function render(){
- const fen=cur(),b=parse(fen),last=S.idx?S.moves[S.idx-1]:null,tg=new Set();
+ const fen=cur(),b=parse(fen),last=S.idx?S.moves[S.idx-1]:null,tg=new Set(),tgR=new Set(),tgB=new Set();
  let chk=null;
- try{const g=new Chess(fen);if(sel&&!edit)g.moves({square:sel,verbose:true}).forEach(m=>tg.add(m.to));if(g.in_check()){const k=turn(fen)==='w'?'K':'k';chk=Object.keys(b).find(q=>b[q]===k)}}catch(e){}
+ try{const g=new Chess(fen);if(sel&&!edit){const th=helpOn('thr'),be=autoBest(fen);g.moves({square:sel,verbose:true}).forEach(m=>{tg.add(m.to);if(be&&be===m.from+m.to)tgB.add(m.to);else if(th&&unsafe(fen,m))tgR.add(m.to)})}if(g.in_check()){const k=turn(fen)==='w'?'K':'k';chk=Object.keys(b).find(q=>b[q]===k)}}catch(e){}
  let h='';
  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
   const q=sqAt(i,j),f=FILES.indexOf(q[0]),r=+q[1],p=b[q];
   let c='sq '+((f+r)%2?'d':'l');
   if(last&&(q===last.from||q===last.to))c+=' last';
   if(q===sel)c+=' sel';if(S.idx===0&&flags.has(q))c+=' flag';if(q===chk)c+=' chk';if(p)c+=' has';
-  h+=`<div class="${c}" data-sq="${q}">${j===0?`<span class="co r">${q[1]}</span>`:''}${i===7?`<span class="co f">${q[0]}</span>`:''}${p?pieceEl(p):''}${tg.has(q)?'<i class="dot"></i>':''}</div>`;
+  h+=`<div class="${c}" data-sq="${q}">${j===0?`<span class="co r">${q[1]}</span>`:''}${i===7?`<span class="co f">${q[0]}</span>`:''}${p?pieceEl(p):''}${tg.has(q)?`<i class="dot${tgR.has(q)?' bad':tgB.has(q)?' best':''}"></i>`:''}</div>`;
  }
  $('board').innerHTML=h;
  $('app').classList.toggle('empty',isEmpty());
@@ -529,7 +531,7 @@ function arrow(u,col,w,op,num,dash){
 function drawArrows(){
  const fen=cur();let h='';
  if(!edit){const t=helpOn('thr')&&threat(fen);if(t)h+=arrow(t.uci,'#e5383b',.13,.85);
-  const ab=autoBest(fen);if(ab&&!(helpOn('an')&&pick===0)&&!(PL.hint.fen===fen&&PL.hint.lvl))h+=arrow(ab,'#2f7cf6',.17,.92)}
+  const ab=autoBest(fen);if(ab&&!(helpOn('an')&&pick===0)&&!(PL.hint.fen===fen&&PL.hint.lvl))h+=arrow(ab,'#a855f7',.17,.92)}
  if(!edit&&!blindNow()){
   if(helpOn('an')){lines.forEach((l,n)=>{if(n!==pick&&l&&l.fen===fen&&l.pv[0])h+=arrow(l.pv[0],COLS[n],.11,.6)});
   const l=lines[pick];
@@ -537,7 +539,7 @@ function drawArrows(){
   const gg=curGame()?.guess;if(gg&&gg.base===fen)h+=arrow(gg.uci,'#3fbf5f',.15,.95);
  }
  const hm=!edit&&PL.hint.fen===fen&&PL.hint.lvl?hintMove():null;
- if(hm){if(PL.hint.lvl>1)h+=arrow(hm,'#2f7cf6',.17,.95);else{const[x,y]=center(hm.slice(0,2));h+=`<circle cx="${x}" cy="${y}" r=".42" fill="none" stroke="#2f7cf6" stroke-width=".1"/>`}}
+ if(hm){if(PL.hint.lvl>1)h+=arrow(hm,'#a855f7',.17,.95);else{const[x,y]=center(hm.slice(0,2));h+=`<circle cx="${x}" cy="${y}" r=".42" fill="none" stroke="#a855f7" stroke-width=".1"/>`}}
  $('arrows').innerHTML=h;
 }
 function renderMoves(){
@@ -1269,7 +1271,7 @@ function gcEval(){
  gcSoon();
 }
 let gcQ=0;const gcSoon=()=>{if(GC.on&&!gcQ)gcQ=setTimeout(()=>{gcQ=0;gcLeds();renderGC()},120)};gcHook=()=>{gcSoon();pSoon()};
-const COL={from:[255,90,0],to:[0,255,40],hint:[0,90,255],thr:[255,0,0]};
+const COL={from:[255,90,0],to:[0,255,40],hint:[170,0,255],mv:[0,90,255],thr:[255,0,0]};
 function gcPlan(){
  // hva brettet skal vise, og hvilken melding
  const fen=cur(),want=occ(fen),ph=GC.phys,P=[];let msg='',cls='';
@@ -1281,8 +1283,8 @@ function gcPlan(){
  if(same(ph,want)){
   msg='Brettet stemmer med stillingen.';cls='ok';
   const hm=PL.hint.fen===fen&&PL.hint.lvl?hintMove():null;
-  if(hm){P.push([hm.slice(0,2),COL.hint]);if(PL.hint.lvl>1)P.push([hm.slice(2,4),COL.hint]);msg+=PL.hint.lvl>1?' Blått = hint-trekket.':' Blått = brikken du bør flytte.'}
-  else{const b=autoBest(fen);if(b){P.push([b.slice(0,2),COL.hint],[b.slice(2,4),COL.hint]);msg+=' Blått = beste trekk.'}}
+  if(hm){P.push([hm.slice(0,2),COL.hint]);if(PL.hint.lvl>1)P.push([hm.slice(2,4),COL.hint]);msg+=PL.hint.lvl>1?' Lilla = hint-trekket.':' Lilla = brikken du bør flytte.'}
+  else{const b=autoBest(fen);if(b){P.push([b.slice(0,2),COL.hint],[b.slice(2,4),COL.hint]);msg+=' Lilla = beste brikke og trekk.'}}
   const t=helpOn('thr')&&!edit&&threat(fen);if(t){P.push([t.uci.slice(0,2),COL.thr],[t.uci.slice(2,4),COL.thr]);msg+=' Rødt = motstanderens trussel.'}
   return{P,msg,cls}}
  if(S.idx>0&&same(ph,occ(posAt(S.idx-1)))){
@@ -1291,6 +1293,7 @@ function gcPlan(){
   if(x&&/[kq]/.test(x.flags)){const r=m.to[1],k=x.flags.includes('k');P.push([(k?'h':'a')+r,COL.from],[(k?'f':'d')+r,COL.to])}
   if(x&&x.flags.includes('e'))P.push([m.to[0]+m.from[1],COL.from]);
   return{P,msg:`Flytt på brettet: ${NS(m.san)} (oransje → grønn).`,cls:'warn'}}
+ const lf=liftedSq(ph,want,fen);if(lf){const L=liftPlan(fen,lf);if(L)return L}
  const out=[...ph].filter(q=>!want.has(q)),inn=[...want].filter(q=>!ph.has(q));
  out.slice(0,10).forEach(q=>P.push([q,COL.from]));inn.slice(0,10).forEach(q=>P.push([q,COL.to]));
  const n=out.length+inn.length;
@@ -1298,6 +1301,25 @@ function gcPlan(){
  msg=n>6&&!edit?`Sett opp stillingen som på skjermen (${n} ruter avviker, lysene viser opptil 10 av gangen): oransje = fjern brikken, grønn = sett en brikke her.`:edit?'Redigering: oransje = brikke som ikke står på skjermen, grønn = brikke som mangler på brettet.':`Brettet avviker på ${n} ${n===1?'rute':'ruter'}: oransje = fjern brikken, grønn = sett en brikke her.${out.length===1&&inn.length===1?' Ser du ikke et lovlig trekk? Sjekk om en brikke står litt utenfor ruten.':''}`;
  return{P,msg,cls:'warn'};
 }
+function liftedSq(ph,want,fen){if(edit||ph.size!==want.size-1)return null;const miss=[...want].filter(q=>!ph.has(q));
+ if(miss.length!==1||[...ph].some(q=>!want.has(q)))return null;let p=null;try{p=new Chess(fen).get(miss[0])}catch(e){}return p&&p.color===turn(fen)?miss[0]:null}
+function liftPlan(fen,sq){const mo=helpOn('moves'),th=helpOn('thr'),be=autoBest(fen);if(!mo&&!th&&!be)return{P:[],msg:'Brikke løftet.',cls:''};
+ const g=new Chess(fen),ms=g.moves({square:sq,verbose:true}),P=[],seen=new Set();let nb=0,nr=0,np=0;
+ for(const m of ms){if(seen.has(m.to))continue;seen.add(m.to);
+  if(be&&be.slice(0,2)===sq&&be.slice(2,4)===m.to){P.push([m.to,COL.hint]);np++;continue}
+  if(th&&unsafe(fen,m)){P.push([m.to,COL.thr]);nr++;continue}
+  if(mo){P.push([m.to,COL.mv]);nb++}}
+ const nm=({p:'Bonden',n:'Springeren',b:'Løperen',r:'Tårnet',q:'Dronningen',k:'Kongen'})[g.get(sq).type];
+ if(!ms.length)return{P:[[sq,COL.thr]],msg:`${nm} på ${sq} kan ikke flytte nå. Sett den tilbake.`,cls:'warn'};
+ const parts=[nb&&'blått = mulige trekk',nr&&'rødt = kan bli slått der',np&&'lilla = beste trekk'].filter(Boolean);
+ return{P,msg:`${nm} på ${sq} er løftet${parts.length?': '+parts.join(', '):''}.`,cls:'ok'}}
+/* blir brikken slått (med tap) hvis den flyttes dit? Enkel bytteberegning */
+function unsafe(fen,m){try{const g=new Chess(fen);if(!g.move({from:m.from,to:m.to,promotion:m.promotion||'q'}))return false;
+ const mvv=VAL[m.promotion||m.piece]||0,gain=m.captured?VAL[m.captured]:0;if(!mvv)return false;
+ const caps=g.moves({verbose:true}).filter(x=>x.to===m.to);if(!caps.length)return false;
+ caps.sort((a,b)=>(VAL[a.piece]||0)-(VAL[b.piece]||0));const c=caps[0];g.move(c);
+ const def=g.moves({verbose:true}).some(x=>x.to===m.to);
+ return def?gain-mvv+(VAL[c.piece]||0)<0:gain-mvv<0}catch(e){return false}}
 function gcLeds(){
  if(!GC.on)return;const{P,msg,cls}=gcPlan();GC.msg=msg;GC.cls=cls;
  const groups=new Map();for(const[q,c]of P){if(!/^[a-h][1-8]$/.test(q))continue;const k=c.join();if(!groups.has(k))groups.set(k,{c,sq:new Set()});groups.get(k).sq.add(q)}
@@ -1386,10 +1408,11 @@ const PL={tab:null,msg:'',cls:'',bad:null,hint:{fen:'',lvl:0},last:{id:null,n:0,
 const MODE=()=>curGame()?.mode||null;
 const over=m=>!!(m&&m.over);
 /* ---------- hjelp på brettet: trusler, beste trekk, hvem leder, planer ---------- */
-const HELPK=[['thr','🔴','Trusler'],['hint','💡','Beste trekk'],['eval','📊','Hvem leder'],['an','🧠','Planer']];
-const HOFF={thr:false,hint:false,eval:false,an:false},HON={thr:true,hint:true,eval:true,an:true};
+const HELPK=[['moves','👆','Mulige trekk'],['thr','🔴','Trusler'],['hint','💡','Beste trekk'],['eval','📊','Hvem leder'],['an','🧠','Planer']];
+const HOFF={moves:false,thr:false,hint:false,eval:false,an:false},HON={moves:true,thr:true,hint:true,eval:true,an:true};
 if(!PS.help||typeof PS.help!=='object')PS.help={thr:true,hint:!!GC.hint,eval:true,an:true};
 if(!PS.ghelp||typeof PS.ghelp!=='object')PS.ghelp=PS.hide===false?{...HON}:{...HOFF};
+if(!('moves' in PS.help))PS.help.moves=true;if(!('moves' in PS.ghelp))PS.ghelp.moves=true;
 function helpCtx(){const m=MODE();
  if(m&&!m.over){
   if(m.t==='online')return{lock:'🔒 Nettparti mot et menneske: all hjelp er av. Motorhjelp regnes som juks på Lichess.'};
@@ -1419,7 +1442,7 @@ function placeH(){const el=$('hBar');if(document.body.classList.contains('fs'))r
  if(DESK.matches){const c=document.querySelector('.side .scol');if(el.parentNode!==c||c.firstElementChild!==el&&!(c.firstElementChild===$('liveBar')&&$('liveBar').nextElementSibling===el)){const lb=$('liveBar');lb.parentNode===c?lb.after(el):c.prepend(el)}}
  else if(el.previousElementSibling!==$('tools'))$('tools').after(el)}
 function renderHBar(){const el=$('hBar');if(!el)return;const c=helpCtx();placeH();
- const leg=c.h?[c.h.thr&&'<span><i style="background:#e5383b"></i>trussel</span>',c.h.hint&&'<span><i style="background:#2f7cf6"></i>beste trekk</span>',c.h.an&&'<span><i class="rb"></i>planer (1-2-3 = rekkefølgen)</span>',GC.on&&(c.h.thr||c.h.hint)&&'<span>💡 samme farger lyser på brettet</span>'].filter(Boolean).join(''):'';
+ const leg=c.h?[c.h.thr&&'<span><i style="background:#e5383b"></i>trussel</span>',c.h.moves&&GC.on&&'<span><i style="background:#2f7cf6"></i>mulige trekk (løft en brikke)</span>',c.h.hint&&'<span><i style="background:#a855f7"></i>beste brikke og trekk</span>',c.h.an&&'<span><i class="rb"></i>planer (1-2-3 = rekkefølgen)</span>',GC.on&&(c.h.thr||c.h.hint)&&'<span>💡 samme farger lyser på brettet</span>'].filter(Boolean).join(''):'';
  const h=`<div class="hhd"><b>Hjelp på brettet</b><span class="small">${c.game?'Gjelder dette partiet':c.lock?'':'Velg hva du vil se'}</span></div>${helpChips()}${leg?`<p class="hleg">${leg}</p>`:''}`;
  if(el.innerHTML!==h)el.innerHTML=h}
 DESK.addEventListener?.('change',()=>placeH());
@@ -1815,7 +1838,7 @@ const pClick=e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPU
 $('cPlay').addEventListener('click',pClick);$('fsBar').addEventListener('click',pClick);
 function solLine(m){const c=new Chess(posAt(1));return m.sol.map(u=>{const x=c.move(mv(u));return x?NS(x.san):u}).join(', ')}
 function revealShow(m){const u=m.sol[m.step],x=u&&new Chess(cur()).move(mv(u));PL.hint={fen:cur(),lvl:2};
- pmsg(`Løsningen, trekk ${m.step+1} av ${m.sol.length}: ${m.step%2?'motstanderen svarer ':''}${x?NS(x.san):u} (blå pil${GC.on?' og blått lys på brettet':''}). Trykk «Spill trekket» når du har sett det.`,'ok');drawArrows();gcSoon()}
+ pmsg(`Løsningen, trekk ${m.step+1} av ${m.sol.length}: ${m.step%2?'motstanderen svarer ':''}${x?NS(x.san):u} (lilla pil${GC.on?' og lilla lys på brettet':''}). Trykk «Spill trekket» når du har sett det.`,'ok');drawArrows();gcSoon()}
 /* ---------- fullskjerm ---------- */
 function setFs(on){const bd=document.body;if(on===bd.classList.contains('fs'))return;const M=$('fsMain'),Sd=$('fsSide'),v=document.querySelector('.verdict');
  if(on){if(edit)$('bEdit').click();M.append($('pTop'),$('bwrap'),$('pBot'));Sd.prepend(v,$('lDev'),$('pWarn'),$('gcBar'),$('tools'),$('hBar'));bd.classList.add('fs');M.hidden=Sd.hidden=false;
