@@ -162,7 +162,7 @@ button:disabled{opacity:.45;cursor:default}
 select{font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal2);color:var(--on);padding:0 8px}
 #livePick{margin-top:14px}
 #livePick input{min-height:44px;font:16px Inter,system-ui,sans-serif;padding:0 10px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal);color:var(--on);flex:1 1 260px}
-.tour{padding:12px 0;border-top:1px solid var(--wal3)}
+.tour{padding:12px 0;border-top:1px solid var(--wal3)}.tgrp{margin:14px 0 2px;font-size:15px;color:var(--onm)}.tgrp.now{color:#ff6b6b}.twhen{display:block;font-weight:600;color:var(--on)}
 .tour b{font-size:17px}
 .rounds,.gms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rounds button.on{border-color:#ff4d4d}
@@ -1177,17 +1177,29 @@ $('lpClose').onclick=closePick;
 const fmtT=ms=>new Date(ms).toLocaleString('nb-NO',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 async function loadTours(){
  ROUND=null;$('lpList').innerHTML='<p class="small">Henter sendinger fra Lichess…</p>';
- try{const txt=await kfetch('https://lichess.org/api/broadcast?nb=20',200000,true);
+ try{const txt=await kfetch('https://lichess.org/api/broadcast?nb=40',400000,true);
   TOURS=txt.split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(x=>x&&x.tour&&Array.isArray(x.rounds));
   if(!TOURS.length)throw{code:'parse'};renderTours()}
  catch(e){$('lpList').innerHTML='';$('lpMsg').textContent=lerr(e);$('lpMsg').className='status warn'}
 }
+/* rundenes starttid: egen tid, eller tiden til runden før («starter etter forrige») */
+function roundTimes(t){let last=0;return t.rounds.map((r,i)=>{const at=r.startsAt||last||t.tour.dates?.[0]||0;last=at;return{r,at,i}})}
+/* turneringens plass i tidslinja: pågående runde, ellers neste runde, ellers siste ferdige */
+function tourWhen(t,now){const R=roundTimes(t);const on=R.find(x=>x.r.ongoing);if(on)return{at:on.at,st:1,cur:on.r};
+ const nx=R.filter(x=>!x.r.finished&&(x.at>=now-3600e3||!x.r.startsAt)).sort((a,b)=>a.at-b.at)[0];
+ const done=R.every(x=>x.r.finished);if(!done&&nx)return{at:nx.at,st:2,cur:nx.r};
+ const lf=R.filter(x=>x.r.finished).sort((a,b)=>b.at-a.at)[0]||R[R.length-1];return{at:lf?.at||0,st:0,cur:lf?.r}}
 function renderTours(){
  const f=$('lpFilter').value.trim().toLowerCase(),now=Date.now();
- const rank=t=>t.rounds.some(r=>r.ongoing)?0:t.rounds.some(r=>!r.finished&&r.startsAt>now)?1:2;
- const list=TOURS.filter(t=>!f||String(t.tour.name).toLowerCase().includes(f)).sort((a,b)=>rank(a)-rank(b));
- $('lpList').innerHTML=list.length?list.map(t=>{const i=t.tour.info||{};
-  return `<div class="tour"><b>${esc(t.tour.name)}</b><div class="small">${esc([i.tc,i.location].filter(Boolean).join(' · '))}</div><div class="rounds">${t.rounds.map(r=>`<button data-r="${esc(r.id)}" class="${r.ongoing?'on':''}">${esc(r.name)}${r.ongoing?' · pågår':r.finished?' · ferdig':r.startsAt?' · '+esc(fmtT(r.startsAt)):''}</button>`).join('')}</div></div>`}).join(''):'<p class="small">Ingen turneringer passer filteret.</p>';
+ const list=TOURS.filter(t=>!f||String(t.tour.name).toLowerCase().includes(f)).map(t=>({t,w:tourWhen(t,now)}))
+  .sort((a,b)=>a.w.st===b.w.st?(a.w.at||Infinity)-(b.w.at||Infinity):([0,1,2].indexOf(a.w.st)-[0,1,2].indexOf(b.w.st)));
+ const HD=['✅ Ferdig','🔴 Pågår nå','📅 Kommer'];let prev=-1;
+ $('lpList').innerHTML=list.length?list.map(({t,w})=>{const i=t.tour.info||{};
+  const hd=w.st!==prev?`<h3 class="tgrp${w.st===1?' now':''}">${HD[w.st]}</h3>`:'';prev=w.st;
+  const R=roundTimes(t).sort((a,b)=>(a.at||Infinity)-(b.at||Infinity)||a.i-b.i);
+  const when=w.at?`${w.cur?esc(w.cur.name)+': ':''}${w.st===1?'pågår':esc(fmtT(w.at))}`:'';
+  return `${hd}<div class="tour"><b>${esc(t.tour.name)}</b><div class="small">${esc([when&&'',i.tc,i.location].filter(Boolean).join(' · '))}${when?`<span class="twhen">${when}</span>`:''}</div><div class="rounds">${R.map(({r,at})=>`<button data-r="${esc(r.id)}" class="${r.ongoing?'on':''}">${esc(r.name)}${r.ongoing?' · pågår':r.finished?' · ferdig':r.startsAt?' · '+esc(fmtT(r.startsAt)):at>now?' · etter forrige':''}</button>`).join('')}</div></div>`}).join(''):'<p class="small">Ingen turneringer passer søket.</p>';
+ const L=$('lpList'),nw=L.querySelector('.tgrp.now')||L.querySelectorAll('.tgrp')[1];if(nw&&L.scrollHeight>L.clientHeight+20)L.scrollTop=nw.offsetTop-L.offsetTop-4;
 }
 $('lpFilter').addEventListener('input',()=>{if(TOURS.length&&!ROUND)renderTours()});
 $('lpLoad').onclick=()=>loadTours();
