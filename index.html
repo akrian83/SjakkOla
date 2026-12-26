@@ -164,6 +164,9 @@ select{font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px s
 #livePick input{min-height:44px;font:16px Inter,system-ui,sans-serif;padding:0 10px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal);color:var(--on);flex:1 1 260px}
 .tour{padding:12px 0;border-top:1px solid var(--wal3)}.vmat{display:block;font-size:13px;color:var(--onm);margin-top:2px}button.sm{min-height:34px;padding:0 10px;font-size:13px}
 .flg{font-size:18px;line-height:1}.psr{margin:4px 0 6px;gap:8px;flex-wrap:wrap}
+#chalBar{position:sticky;top:0;z-index:60;padding:8px 12px;background:linear-gradient(90deg,#2563eb,#7c3aed);box-shadow:0 4px 18px #0008;animation:chp 1.6s ease-in-out 3}
+#chalBar .chrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:1200px;margin:0 auto}#chalBar .chrow+.chrow{margin-top:6px}#chalBar .chtx{flex:1 1 260px;color:#fff;font-size:16px}#chalBar .small{color:#e0e7ff}#chalBar button{min-height:42px}#chalBar button:not(.pri){background:#fff2;color:#fff;border-color:#fff5}#chalBar .pri{background:#22c55e;color:#04130a}
+@keyframes chp{50%{filter:brightness(1.35)}}body.fs #chalBar{position:fixed;left:0;right:0}
 .tgrp{margin:14px 0 2px;font-size:15px;color:var(--onm)}.tgrpd>summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center}.tgrpd>summary::before{content:'▸ ';margin-right:4px}.tgrpd[open]>summary::before{content:'▾ '}
 .tday{margin:12px 0 0;font-weight:700;font-size:13.5px;color:var(--onm)}.tday::first-letter{text-transform:uppercase}.tev .enm{font-size:16px}.tsub{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--wal3)}.snm{display:block;font-size:14.5px}.sline{font-size:13.5px;color:var(--onm);margin-top:2px}.sline .tlive{color:#ff6b6b;font-weight:700}.sbtn{margin-top:8px}.rds{margin-top:6px}.rds summary{cursor:pointer;font-size:13.5px;color:var(--onm);min-height:34px;display:flex;align-items:center}.rhd{margin:10px 0}.tgrp.now{color:#ff6b6b}.twhen{display:block;font-weight:600;color:var(--on)}
 .tour b{font-size:17px}
@@ -318,6 +321,7 @@ body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs 
 </style>
 </head>
 <body>
+<div id="chalBar" hidden></div>
 <section class="band top">
  <div class="wrap">
   <h1><span class="logo">♞</span> SjakkOla</h1>
@@ -1763,7 +1767,12 @@ function startReview(src){const g=curGame();
   g.mode={t:'review',side:PS.rv,ok:0,bad:0,white:g.mode?.white||'',black:g.mode?.black||''};S.idx=0}
  else{const f=FAMOUS[+src];if(!f)return;const p=parsePGN(f[5]);const n=newGame(START,f[0]);S.moves=p.moves;S.idx=0;n.mode={t:'review',side:PS.rv,ok:0,bad:0,white:f[1],black:f[2],info:f[3]}}
  PL.tab=null;pmsg(PS.rv==='both'?'Gjett hvert trekk i partiet. Spill det på brettet.':`Gjett trekkene til ${colN(PS.rv)}. Motstanderens trekk vises automatisk.`);update()}
-function endMode(){const g=curGame();if(!g?.mode)return;const m=g.mode;if(m.t==='online'&&!m.over){pmsg('Avslutt partiet på Lichess først (gi opp eller avbryt).','warn');return}
+/* tilbake til «Hva vil du gjøre?» uten å avslutte et Lichess-parti: bytter til et tomt spill */
+function goHome(){const cur=curGame(),on=cur?.mode?.t==='online'&&!cur.mode.over;
+ const e=G.games.find(g=>g!==cur&&!g.mode&&!g.live&&!g.img&&!(g.S.moves||[]).length&&g.S.root===START);
+ if(e)switchTo(e.id);else newGame(START,'Spill '+(G.games.length+1));PL.tab=null;
+ pmsg(on?'Lichess-partiet fortsetter i bakgrunnen. Trykk på «Lichess: …» i spillista øverst for å gå tilbake til det.':'Velg hva du vil gjøre.',on?'ok':'');update()}
+function endMode(){const g=curGame();if(!g?.mode)return;const m=g.mode;if(m.t==='online'&&!m.over){goHome();return}
  delete g.mode;PL.msg='';PL.bad=null;update()}
 
 /* ---------- Lichess: innlogging (OAuth PKCE) og spill via Board API ---------- */
@@ -1798,10 +1807,21 @@ async function liStream(path,onObj,ctl,opt={}){const r=await fetch('https://lich
 function liLogout(expired){let sh=false;try{sh=!!JSON.parse(localStorage.getItem('sjakk:li')||'{}').shared}catch(e){}try{if(LI.tok&&!expired&&!sh)fetch('https://lichess.org/api/token',{method:'DELETE',headers:{Authorization:'Bearer '+LI.tok}})}catch(e){}
  LI.tok=null;LI.user=null;LI.ev?.abort();LI.ev=null;LI.seek?.abort();LI.seek=null;localStorage.removeItem('sjakk:li');if(expired)LI.err='Lichess-innloggingen er utløpt. Logg inn på nytt.';renderPlay()}
 let evBack=3000;
-function liEvents(){if(!LI.tok||LI.ev||document.hidden)return;const ctl=new AbortController();LI.ev=ctl;
+/* utfordringer til meg: synlig banner øverst, lyd, vibrering og systemvarsel */
+function renderChal(){const el=$('chalBar');if(!el)return;const L=LI.chal||[];el.hidden=!L.length;if(!L.length){el.innerHTML='';return}
+ const h=L.map(c=>`<div class="chrow"><span class="chtx">⚔️ <b>${esc(frName(c.challenger?.id,c.challenger?.name))}</b> utfordrer deg!<span class="small"> ${esc([c.timeControl?.show||c.speed,c.rated?'rangert':'vennskapelig',c.color==='white'?'du får svart':c.color==='black'?'du får hvit':'tilfeldig farge'].filter(Boolean).join(' · '))}</span></span><button class="pri" data-chy="${esc(c.id)}">✅ Godta og spill</button><button data-chn="${esc(c.id)}">Avslå</button></div>`).join('');
+ if(el.innerHTML!==h)el.innerHTML=h}
+function chalAlert(c){try{navigator.vibrate?.([200,100,200])}catch(e){}
+ try{const A=window.AudioContext||window.webkitAudioContext;if(A){const a=chalAlert.ac||(chalAlert.ac=new A());[0,.18].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=i?880:660;g.gain.setValueAtTime(.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,a.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t+.16);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.18)})}}catch(e){}
+ const who=frName(c.challenger?.id,c.challenger?.name);if(PS.speak)say2(`${who} utfordrer deg`);
+ try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification('SjakkOla: ny utfordring',{body:`${who} utfordrer deg på Lichess`,tag:'chal-'+c.id})}catch(e){}}
+function addChal(c,quiet){if(!c||c.destUser?.id!==LI.user?.toLowerCase())return;const nu=!LI.chal.some(x=>x.id===c.id);LI.chal=[c,...LI.chal.filter(x=>x.id!==c.id)].slice(0,3);if(nu&&!quiet)chalAlert(c);renderPlay()}
+document.addEventListener('click',e=>{const y=e.target.closest('[data-chy]'),n=e.target.closest('[data-chn]');if(y){liAnswer(y.dataset.chy,true);pmsg('Godtatt – partiet starter …','ok')}else if(n)liAnswer(n.dataset.chn,false)});
+async function liPending(){if(!LI.tok)return;try{const j=await liApi('/api/challenge');(j.in||[]).forEach(c=>addChal(c,false))}catch(e){}}
+function liEvents(){if(!LI.tok||LI.ev||document.hidden)return;const ctl=new AbortController();LI.ev=ctl;liPending();
  liStream('/api/stream/event',o=>{evBack=3000;
   if(o.type==='gameStart'&&o.game)liJoin(o.game);
-  else if(o.type==='challenge'&&o.challenge&&o.challenge.destUser?.id===LI.user?.toLowerCase()){LI.chal=[o.challenge,...LI.chal.filter(c=>c.id!==o.challenge.id)].slice(0,3);renderPlay()}
+  else if(o.type==='challenge'&&o.challenge)addChal(o.challenge);
   else if(/^challenge(Canceled|Declined)$/.test(o.type)){LI.chal=LI.chal.filter(c=>c.id!==o.challenge?.id);if(o.type==='challengeDeclined'&&LI.wait){LI.wait='';pmsg('Utfordringen ble avslått.','warn')}renderPlay()}
  },ctl).catch(()=>{}).finally(()=>{if(LI.ev===ctl){LI.ev=null;if(LI.tok){setTimeout(liEvents,evBack);evBack=Math.min(evBack*2,60000)}}})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){liEvents();liResume()}});
@@ -1912,7 +1932,7 @@ function setupHTML(t){
   <p class="small pnote">Egne partier: hent fra chess.com, lim inn en Lichess-lenke under «Følg direkte», eller lim inn PGN der.</p>`;
  if(t==='li'){
   if(!LI.tok)return `<p class="small pnote">Spill på Lichess med det fysiske brettet. Du logger inn hos Lichess og gir SjakkOla lov til å «spille partier med brett-API». Passordet ditt ser ikke appen.</p>${LI.err?`<p class="status bad">${esc(LI.err)}</p>`:''}<div class="row pl"><button class="pri big" data-act="liLogin">🔑 Logg inn med Lichess</button></div>${liHelpHTML()}${friendsHTML()}`;
-  return `<div class="row pl"><span>Innlogget som <b>${esc(LI.user||'?')}</b> – gi dette navnet til vennene dine</span><button data-act="liLogout">Logg ut</button></div>
+  return `<div class="row pl"><span>Innlogget som <b>${esc(LI.user||'?')}</b> – gi dette navnet til vennene dine</span>${'Notification' in window&&Notification.permission==='default'?'<button data-act="liNotify" title="Få varsel om utfordringer selv om appen ligger i bakgrunnen">🔔 Varsle meg</button>':''}<button data-act="liLogout">Logg ut</button></div>
   ${LI.chal.map(c=>`<div class="row pl pchal"><span><b>${esc(frName(c.challenger?.id,c.challenger?.name))}</b> utfordrer deg (${esc(c.timeControl?.show||c.speed||'')})</span><button class="pri" data-act="liYes" data-i="${esc(c.id)}">Godta</button><button data-act="liNo" data-i="${esc(c.id)}">Avslå</button></div>`).join('')}
   <div class="pgrid"><label>Tid<select data-ps="litc">${opt(LITC.map(([a,b])=>[a+'+'+b,`${a}+${b}`]),PS.litc)}</select></label><label>Farge<select data-ps="licolor">${opt([['random','Tilfeldig'],['white','Hvit'],['black','Svart']],PS.licolor)}</select></label>
   <label>AI-nivå<select data-ps="liai">${opt([1,2,3,4,5,6,7,8].map(i=>[i,'Nivå '+i]),PS.liai)}</select></label></div>
@@ -1955,10 +1975,10 @@ function stateHTML(m){
  else if(m.t==='online'){head=`Lichess${m.rated?' · ratet':''} · du har ${colN(m.color)}`;
   h=clocksHTML(m)+(m.over?`<p class="status ok">Ferdig: ${esc(m.over)}</p><div class="row pl">${btn('lichessGame','Åpne partiet på Lichess')}${btn('end','🏠 Avslutt')}</div>`
    :`${m.draw?`<div class="row pl"><span class="status warn">Motstanderen tilbyr remis.</span>${btn('liDraw','Godta')}${btn('liNoDraw','Avslå')}</div>`:''}${m.gone?`<p class="status warn">Motstanderen har forlatt partiet.${m.claimIn?` Du kan kreve seier om ${m.claimIn} s.`:''}</p>${!m.claimIn?btn('liClaim','Krev seier','pri'):''}`:''}
-    <div class="row pl">${S.moves.length<2?btn('liAbort','Avbryt partiet'):''}${btn('liDrawOffer','Tilby remis')}${btn('liResign','Gi opp')}</div>`)}
+    <div class="row pl">${S.moves.length<2?btn('liAbort','Avbryt partiet'):''}${btn('liDrawOffer','Tilby remis')}${btn('liResign','Gi opp')}${btn('home','🏠 Til startskjermen')}</div>`)}
  return `<div class="pstate"><p class="phead">${head}</p>${h}${PL.msg?`<p class="status ${PL.cls}">${esc(PL.msg)}</p>`:''}</div>`;
 }
-function renderPlay(){
+function renderPlay(){renderChal();
  const m=MODE();
  $('pWarn').hidden=!(m&&m.pend&&S.idx===m.pend);pwText();
  $('pTitle').textContent=m&&!m.over&&m.t!=='review'?'🎮 Partiet':'Hva vil du gjøre?';
@@ -1966,7 +1986,7 @@ function renderPlay(){
  $('pState').innerHTML=stateHTML(m)+(!m&&PL.msg?`<p class="status ${PL.cls}">${esc(PL.msg)}</p>`:'');
  $('fsBar').innerHTML=document.body.classList.contains('fs')?$('pState').innerHTML:'';
  if(document.activeElement?.closest?.('#pSetup input[type=text],#pSetup input:not([type])'))return;
- $('pSetup').innerHTML=PL.tab?setupHTML(PL.tab):'';
+ $('pSetup').innerHTML=PL.tab?`<div class="row pl pback"><button data-act="back">← Tilbake til valgene</button></div>`+setupHTML(PL.tab):'';
 }
 function pCls(){const m=MODE(),B=document.body.classList;B.toggle('blind',blindNow());B.toggle('noAn',!helpOn('an'));B.toggle('noEval',!helpOn('eval'));renderHBar();document.body.classList.toggle('pmode',!!m&&m.t!=='review'&&!over(m))}
 $('pModes').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='li')frStatus(true);PL.tab=PL.tab===b.dataset.tab?null:b.dataset.tab;if(PL.tab==='li'&&LI.tok)liEvents();renderPlay()});
@@ -1978,12 +1998,12 @@ $('cPlay').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=e.ta
 const pClick=e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.act,m=MODE(),g=curGame();
  const A={startAI,startClock,startPuzzle,startOpen:()=>startOpen(+PS.op),rvThis:()=>startReview('this'),rvFamous:()=>startReview(b.dataset.i),
   liLogin,liLogout:()=>liLogout(false),liSeek,liAI,liFriend,liCancel:()=>{LI.seek?.abort();if(LI.chalOut){liApi(`/api/challenge/${LI.chalOut}/cancel`,{method:'POST'}).catch(()=>{});LI.chalOut=null}LI.wait='';renderPlay()},
-  liYes:()=>liAnswer(b.dataset.i,true),liNo:()=>liAnswer(b.dataset.i,false),liResign:()=>confirm('Gi opp partiet?')&&liAct('resign'),liAbort:()=>liAct('abort'),liDrawOffer:()=>liAct('draw'),liDraw:()=>liAct('draw'),liNoDraw:()=>liAct('nodraw'),liClaim:()=>liAct('claim'),
+  liNotify:()=>{try{Notification.requestPermission().then(()=>renderPlay())}catch(e){}},liYes:()=>liAnswer(b.dataset.i,true),liNo:()=>liAnswer(b.dataset.i,false),liResign:()=>confirm('Gi opp partiet?')&&liAct('resign'),liAbort:()=>liAct('abort'),liDrawOffer:()=>liAct('draw'),liDraw:()=>liAct('draw'),liNoDraw:()=>liAct('nodraw'),liClaim:()=>liAct('claim'),
   lichessGame:()=>open('https://lichess.org/'+m.id,'_blank'),
   liQR:liShowQR,liCopy:liCopyShare,liTok:()=>{PL.liHelp=true;const v=$('liTok')?.value||'';const h=/#(.*)$/.exec(v);const q=h?new URLSearchParams(h[1]):null;liUseToken(q?.get('li')||v,q?.get('e'),!!q?.get('li'))},
   frAdd,frDel:()=>frDel(b.dataset.u),frCh:()=>{PS.lifriend=b.dataset.u;psave();liFriend()},
   ccLoad,ccOpen:()=>ccOpen(+b.dataset.i),pgn:sharePGN,lichess:toLichess,backup,testSpeak:()=>say2('Springer til f 3, sjakk',true),
-  end:endMode,again:startAI,againClock:startClock,
+  end:endMode,home:goHome,back:()=>{PL.tab=null;renderPlay()},again:startAI,againClock:startClock,
   undo:()=>{if(!m)return;const n=m.t==='ai'&&turn(cur())===m.color&&S.idx>=2?2:1;pUndo(n)},undo1:()=>pUndo(1),fromHere:()=>pFromHere(),
   ack:pwGo,
   toggleHide:()=>setHelp('all'),
