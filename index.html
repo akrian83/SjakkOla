@@ -158,11 +158,12 @@ button:disabled{opacity:.45;cursor:default}
 .pl b{font-weight:600}
 .sw{width:12px;height:12px;border-radius:50%;border:1px solid #888;flex:none}.sw.w{background:#f2f2f2}.sw.b{background:#111}
 .clk{margin-left:auto;font:600 17px/1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;padding:6px 9px;border-radius:6px;background:var(--wal);color:var(--onm)}
-.clk.on{background:var(--on);color:var(--wal)}
+.clk.on{background:var(--on);color:var(--wal)}.clk.low{background:#e5383b;color:#fff}
 select{font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal2);color:var(--on);padding:0 8px}
 #livePick{margin-top:14px}
 #livePick input{min-height:44px;font:16px Inter,system-ui,sans-serif;padding:0 10px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal);color:var(--on);flex:1 1 260px}
-.tour{padding:12px 0;border-top:1px solid var(--wal3)}.tgrp{margin:14px 0 2px;font-size:15px;color:var(--onm)}.tgrpd>summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center}.tgrpd>summary::before{content:'▸ ';margin-right:4px}.tgrpd[open]>summary::before{content:'▾ '}
+.tour{padding:12px 0;border-top:1px solid var(--wal3)}.vmat{display:block;font-size:13px;color:var(--onm);margin-top:2px}button.sm{min-height:34px;padding:0 10px;font-size:13px}
+.tgrp{margin:14px 0 2px;font-size:15px;color:var(--onm)}.tgrpd>summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center}.tgrpd>summary::before{content:'▸ ';margin-right:4px}.tgrpd[open]>summary::before{content:'▾ '}
 .tday{margin:12px 0 0;font-weight:700;font-size:13.5px;color:var(--onm)}.tday::first-letter{text-transform:uppercase}.tev .enm{font-size:16px}.tsub{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--wal3)}.snm{display:block;font-size:14.5px}.sline{font-size:13.5px;color:var(--onm);margin-top:2px}.sline .live{color:#ff6b6b;font-weight:700}.sbtn{margin-top:8px}.rds{margin-top:6px}.rds summary{cursor:pointer;font-size:13.5px;color:var(--onm);min-height:34px;display:flex;align-items:center}.rhd{margin:10px 0}.tgrp.now{color:#ff6b6b}.twhen{display:block;font-weight:600;color:var(--on)}
 .tour b{font-size:17px}
 .rounds,.gms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -334,7 +335,7 @@ body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs 
   <div class="app" id="app">
    <div class="lcol">
     <div id="fsMain" hidden></div><div id="fsSide" hidden><div id="fsBar"></div></div>
-    <div class="verdict"><span id="vEval" class="vev">…</span><div><span id="vTxt">Regner…</span><span id="vBest"></span><span id="vThr"></span></div></div>
+    <div class="verdict"><span id="vEval" class="vev">…</span><div><span id="vTxt">Regner…</span><span id="vBest"></span><span id="vThr"></span><span id="vMat" class="vmat"></span></div></div>
     <div class="pl pside" id="pTop" hidden></div>
     <div class="bwrap" id="bwrap">
      <div id="evalbar" title="Evaluering fra hvits side"><div id="evtop"></div><div id="evfill"></div><span id="evtxt">0.0</span></div>
@@ -358,7 +359,7 @@ body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs 
    <div class="side" id="side"><div class="scol">
     <div id="liveBar" class="live" hidden>
      <div class="lhd"><span class="rd" id="lDot"></span><span id="lEv"></span><a id="lLink" target="_blank" rel="noopener" hidden>Åpne på Lichess</a></div>
-          <div class="row"><span id="lSt" class="small"></span><button id="lPause">Pause</button><label class="small" for="lInt">Hent hvert</label><select id="lInt"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select><button id="lGuess" title="Spill ditt forslag på brettet før spilleren trekker, og se det vurdert mot spilleren og motoren" aria-pressed="false">Gjett neste trekk</button></div>
+          <div class="row"><span id="lSt" class="small"></span><button id="lPause">Pause</button><label class="small" for="lDelay" title="Vis trekkene senere, så de følger TV-sendingen">Forsinkelse</label><select id="lDelay"></select><button id="lDm" class="sm" title="5 sekunder mindre forsinkelse">−5 s</button><button id="lDp" class="sm" title="5 sekunder mer forsinkelse">+5 s</button><label class="small" for="lInt">Hent hvert</label><select id="lInt"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select><button id="lGuess" title="Spill ditt forslag på brettet før spilleren trekker, og se det vurdert mot spilleren og motoren" aria-pressed="false">Gjett neste trekk</button></div>
     </div>
     <div class="card" id="cPlay">
      <div class="hd"><h2 id="pTitle">Hva vil du gjøre?</h2></div>
@@ -455,6 +456,12 @@ const gp=e=>!e?null:e.mate?(e.v>0?100:0):50+50*Math.tanh(e.v/600);
 function evTxt(e){if(!e)return '…';if(e.mate){if(Math.abs(e.v)<1)return e.v>0?'1-0':'0-1';return(e.v>0?'#':'#-')+Math.abs(e.v)}return(e.v>0?'+':'')+(e.v/100).toFixed(2)}
 function evShort(e){if(!e)return '';if(e.mate)return evTxt(e);const x=e.v/100;return(x>0?'+':'')+(Math.abs(x)>=10?x.toFixed(0):x.toFixed(1))}
 const isB=e=>e&&(e.mate?e.v<0:e.v<0);
+const nb=x=>x.toLocaleString('nb-NO',{minimumFractionDigits:x<10?1:0,maximumFractionDigits:x<10?1:0});
+/* motorens vurdering omregnet til bonder */
+function pawnTxt(e){if(!e||e.mate)return '';const a=Math.abs(e.v)/100;if(a<.1)return ' (≈ likt)';return ` (≈ ${nb(a)} ${a<=1?'bonde':'bonder'} i ${e.v>0?'hvits':'svarts'} favør)`}
+/* materiell på brettet i bondeverdi: B=1 S=3 L=3 T=5 D=9 */
+function matTxt(fen){const V={p:1,n:3,b:3,r:5,q:9,k:0};let w=0,b=0;for(const ch of String(fen).split(' ')[0]){const l=ch.toLowerCase();if(!(l in V))continue;if(ch===l)b+=V[l];else w+=V[l]}
+ const d=w-b;return `Materiell: hvit ${w} – svart ${b} (${d?(d>0?'hvit':'svart')+' +'+Math.abs(d)+(Math.abs(d)===1?' bonde':' bonder'):'likt'})`}
 function verdict(e){if(!e)return 'Regner…';const s=(e.mate?e.v>0:e.v>0)?'Hvit':'Svart';
  if(e.mate)return Math.abs(e.v)<1?s+' har satt matt':`${s} setter matt i ${Math.abs(e.v)}`;
  const a=Math.abs(e.v);if(a<40)return 'Jevn stilling';if(a<120)return s+' står litt bedre';if(a<300)return s+' står klart bedre';return s+' står til gevinst'}
@@ -730,14 +737,15 @@ function live(){
  gcHook&&gcHook();
  const fen=cur(),ok=lines.filter(l=>l&&l.fen===fen);
  const top=ok[0]||getEval(fen);
- if(blindNow()){$('vEval').textContent='·';$('vEval').classList.remove('b');let g0=null;try{g0=new Chess(fen)}catch(e){}
+ if(blindNow()){$('vMat').textContent='';$('vEval').textContent='·';$('vEval').classList.remove('b');let g0=null;try{g0=new Chess(fen)}catch(e){}
   $('vTxt').textContent=g0&&g0.in_checkmate()?`Sjakkmatt – ${turn(fen)==='w'?'svart':'hvit'} vinner`:g0&&g0.game_over()?'Remis':(MODE()?.t==='puzzle'?'Finn det beste trekket 🎯':MODE()?.t==='ai'&&!MODE().over?(turn(fen)===MODE().color?'Din tur 🎯':'Datamaskinen tenker … 🤔'):'Partiet pågår');
   $('vBest').textContent=g0&&!g0.game_over()?`${turn(fen)==='w'?'Hvit':'Svart'} i trekk${bestTxt(fen)}`:'';$('vThr').textContent=thrTxt(fen);$('summary').textContent='';drawArrows();renderMoves();drawGraph();return}
  $('vEval').textContent=evTxt(top);$('vEval').classList.toggle('b',!!isB(top));
  let g=null;try{g=new Chess(fen)}catch(e){}
  if(g&&g.in_checkmate())$('vTxt').textContent=`Sjakkmatt – ${turn(fen)==='w'?'svart':'hvit'} vinner`;
  else if(g&&g.game_over())$('vTxt').textContent='Remis';
- else $('vTxt').textContent=top?verdict(top):(problem(fen)?'Ugyldig stilling':'Regner…');
+ else $('vTxt').textContent=top?verdict(top)+pawnTxt(top):(problem(fen)?'Ugyldig stilling':'Regner…');
+ $('vMat').textContent=helpOn('eval')&&!problem(fen)?matTxt(fen):'';
  if(!helpOn('eval')){$('vEval').textContent='·';$('vEval').classList.remove('b');if(g&&!g.game_over())$('vTxt').textContent='Partiet pågår'}
  if(ok[0]&&g&&helpOn('an')){const m=new Chess(fen).move(mv(ok[0].pv[0]));$('vBest').textContent=m?`${turn(fen)==='w'?'Hvit':'Svart'} i trekk · beste trekk ${NS(m.san)} · dybde ${ok[0].d}`:''}
  else $('vBest').textContent=g&&!g.game_over()?`${turn(fen)==='w'?'Hvit':'Svart'} i trekk${bestTxt(fen)}`:'';
@@ -1065,7 +1073,14 @@ function liveSub(g){const L=g.live,m=g.main||[],k=m.length;
  let t=L.result==='*'?'● Direkte':'Ferdig '+L.result;
  if(k){const r=g.S.root,bl=turn(r)==='b',ply=k-1+(bl?1:0),no=(+r.split(' ')[5]||1)+Math.floor(ply/2);t+=` · ${no}.${ply%2?'..':''} ${NS(m[k-1].san)}`}
  return esc(t)}
-function applyLive(g,p){
+/* forsinkelse: hvert trekk vises først når det har vært kjent i «delay» sekunder (for å følge TV-sendingen) */
+function applyLive(g,p){const L=g.live,R=g.raw;
+ if(!R||!L.arr||R.root!==p.root){L.arr=p.moves.map(()=>0);L.t0=Date.now()}/* første henting: vis det som alt er spilt med en gang */
+ else{let k=0;while(k<R.moves.length&&k<p.moves.length&&R.moves[k].uci===p.moves[k].uci)k++;const a=L.arr.slice(0,k);for(let i=k;i<p.moves.length;i++)a.push(Date.now());L.arr=a}
+ g.raw={root:p.root,moves:p.moves,result:p.result,tags:p.tags};return liveShow(g)}
+function liveVis(g){const L=g.live,R=g.raw;if(!R)return 0;const d=(+L.delay||0)*1000,now=Date.now();let n=0;while(n<R.moves.length&&(L.arr?.[n]||0)+d<=now)n++;return n}
+function liveShow(g){const R=g.raw,n=liveVis(g),all=n===R.moves.length;return applyShown(g,{tags:R.tags,root:R.root,moves:R.moves.slice(0,n),result:all?R.result:'*'})}
+function applyShown(g,p){
  const L=g.live,t=p.tags,old=g.main||[],prevRes=L.result;
  const pl=c=>({name:t[c]||L[c.toLowerCase()]?.name||c,elo:t[c+'Elo']||'',title:t[c+'Title']||'',fed:t[c+'Fed']||L[c.toLowerCase()]?.fed||''});
  L.white=pl('White');L.black=pl('Black');L.result=p.result||'*';
@@ -1089,9 +1104,10 @@ async function pollGame(g){
  finally{L.at=Date.now();polling=null;if(g.id===G.active)renderLiveBar();renderTabs()}
 }
 function tick(){
- clearTimeout(tickT);tickT=setTimeout(tick,2000);
+ clearTimeout(tickT);tickT=setTimeout(tick,1000);
+ for(const g of G.games){if(!g.live||!g.raw)continue;const n=liveVis(g);if(n!==(g.main||[]).length||(n===g.raw.moves.length&&g.live.result!==g.raw.result)){const r=liveShow(g);if(g.id===G.active){if(r.changed&&!r.dev)update();else render()}save()}}
  if(!canLive()||polling||document.hidden)return;
- const due=G.games.filter(g=>g.live&&g.live.result==='*'&&!g.live.paused&&!g.live.stopped&&Date.now()-(g.live.at||0)>=(g.live.int||20)*1000);
+ const due=G.games.filter(g=>g.live&&(g.raw?g.raw.result:g.live.result)==='*'&&!g.live.paused&&!g.live.stopped&&Date.now()-(g.live.at||0)>=(g.live.int||20)*1000);
  if(!due.length){if(curGame()?.live)renderLiveBar();return}
  due.sort((a,b)=>(a.id===G.active?-1:0)-(b.id===G.active?-1:0)||(a.live.at||0)-(b.live.at||0));
  pollGame(due[0]);
@@ -1120,17 +1136,24 @@ function renderLiveBar(){
  const main=g.main||[],bl=turn(g.S.root)==='b';let wc='',bc='';
  main.forEach((m,i)=>{const white=(i+(bl?1:0))%2===0;if(m.clk){if(white)wc=m.clk;else bc=m.clk}});
  const side=turn(main.length?main[main.length-1].fen:g.S.root),on=L.result==='*';
- const row=(c,p,ck)=>`<span class="sw ${c}"></span><b>${esc(p?((p.title?p.title+' ':'')+p.name):(c==='w'?'Hvit':'Svart'))}</b><span class="small">${esc([p?.elo,p?.fed].filter(Boolean).join(' · '))}</span><span class="clk${on&&side===c?' on':''}" title="Klokke etter siste trekk">${esc(clkTxt(ck))||'–'}</span>`;
+ /* klokka til den som er i trekk teller ned fra trekket ble vist (med valgt forsinkelse) */
+ const toMs=c=>{if(!c)return null;const p=c.split(':').map(Number);return(p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+(p[1]||0))*1000};
+ const fmtMs=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`};
+ let low='';
+ if(on&&!L.paused&&main.length){const n=main.length,a=L.arr?.[n-1],base=a?a+(+L.delay||0)*1000:(L.t0||L.at||Date.now()),ck=side==='w'?wc:bc,ms=toMs(ck);
+  if(ms!=null&&main.length>=2){const left=ms-(Date.now()-base);const t=fmtMs(left);if(side==='w')wc=t;else bc=t;if(left<60000)low=side}}
+ const row=(c,p,ck)=>`<span class="sw ${c}"></span><b>${esc(p?((p.title?p.title+' ':'')+p.name):(c==='w'?'Hvit':'Svart'))}</b><span class="small">${esc([p?.elo,p?.fed].filter(Boolean).join(' · '))}</span><span class="clk${on&&side===c?' on':''}${low===c?' low':''}" title="Tid igjen${on&&side===c?' – teller ned for spilleren i trekk':''}">${esc(clkTxt(ck))||'–'}</span>`;
  const top=S.flip?row('w',L.white,wc):row('b',L.black,bc),bot=S.flip?row('b',L.black,bc):row('w',L.white,wc);
  $('pTop').innerHTML=top;$('pBot').innerHTML=bot;
  $('lEv').textContent=L.ev||'Direkte parti';$('lDot').className='rd'+(on&&!L.paused&&!L.stopped?'':' off');
  if(L.url){$('lLink').href=L.url;$('lLink').hidden=false}else $('lLink').hidden=true;
  const at=L.at?new Date(L.at).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  let st=!on?`Partiet er ferdig: ${L.result}.`:L.stopped?'Henting stoppet.':L.paused?'Pause.':polling===g.id?'Henter nye trekk…':at?`Oppdatert ${at} · neste om ${Math.max(0,Math.round(((L.at||0)+(L.int||20)*1000-Date.now())/1000))} s`:'Kobler til…';
+ if(L.delay&&g.raw){const w=g.raw.moves.length-main.length;st+=` · forsinket ${fmtDelay(L.delay)}${w>0?` · ${w} trekk venter`:''}`}
  if(L.err)st+=' '+L.err;
  $('lSt').textContent=st;$('lSt').className='small'+(L.err?' warn':'');
  $('lPause').textContent=L.stopped?'Prøv igjen':L.paused?'Fortsett':'Pause';$('lPause').hidden=!on;
- $('lInt').value=String(L.int||20);$('lGuess').setAttribute('aria-pressed',guessOn);$('lGuess').hidden=!on;
+ $('lInt').value=String(L.int||20);setDelaySel(+L.delay||0);$('lGuess').setAttribute('aria-pressed',guessOn);$('lGuess').hidden=!on;
  const dev=isDev(g);$('lDev').hidden=!dev&&S.idx>=main.length;
  $('lDevTxt').textContent=dev?`Du utforsker en sidevariant. Partiet har ${main.length} halvtrekk.`:`Du blar i partiet (${S.idx} av ${main.length} halvtrekk).`;
  $('lBack').textContent=dev?'Tilbake til partiet':'Til siste trekk';
@@ -1165,11 +1188,16 @@ function userMove(from,to){
  return play(from,to)?'move':false;
 }
 $('lPause').onclick=()=>{const L=curGame()?.live;if(!L)return;if(L.stopped){L.stopped=false;L.at=0;L.err=''}else L.paused=!L.paused;save();renderLiveBar();tick()};
+const DELS=[0,10,20,30,45,60,90,120,180,300,600];
+const fmtDelay=d=>d>=60?(d%60?Math.floor(d/60)+' min '+d%60+' s':d/60+' min'):d+' s';
+function setDelaySel(d){const el=$('lDelay');const opts=[...new Set([...DELS,d])].sort((a,b)=>a-b);const h=opts.map(v=>`<option value="${v}">${v?fmtDelay(v):'Ingen'}</option>`).join('');if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.value=String(d)}
+function setDelay(d){const g=curGame(),L=g?.live;if(!L)return;L.delay=Math.max(0,Math.min(1800,Math.round(d)));PS.ldelay=L.delay;psave();if(g.raw){const r=liveShow(g);if(r.changed&&!r.dev)update();else render()}save();renderLiveBar()}
+$('lDelay').onchange=e=>setDelay(+e.target.value);$('lDm').onclick=()=>setDelay((+curGame()?.live?.delay||0)-5);$('lDp').onclick=()=>setDelay((+curGame()?.live?.delay||0)+5);
 $('lInt').onchange=e=>{const L=curGame()?.live;if(L){L.int=+e.target.value;save();renderLiveBar()}};
 $('lGuess').onclick=()=>{guessOn=!guessOn;const g=curGame();if(!guessOn&&g)g.guess=null;if(guessOn&&g&&!isDev(g)){S.idx=(g.main||[]).length;update()}else render()};
 $('lBack').onclick=()=>{const g=curGame();if(!g?.live)return;stopAll();S.moves=(g.main||[]).slice();S.idx=S.moves.length;update()};
 function followLive(L,name){
- const g=newGame(START,name.slice(0,60));g.live=Object.assign({int:DIRECT?10:20,result:'*',at:0},L);g.main=[];g.guesses=[];g.guess=null;
+ const g=newGame(START,name.slice(0,60));g.live=Object.assign({int:DIRECT?10:20,result:'*',at:0,delay:+PS.ldelay||0},L);g.main=[];g.guesses=[];g.guess=null;
  save();renderLiveBar();tick();
 }
 function openPick(){$('livePick').hidden=false;$('lpMsg').textContent=canLive()?'':lerr({code:'no_mcp'});$('lpMsg').className='status'+(canLive()?'':' warn');$('livePick').scrollIntoView({block:'nearest'});if(canLive()&&!TOURS.length&&!ROUND)loadTours()}
