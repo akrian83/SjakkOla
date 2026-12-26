@@ -123,7 +123,8 @@ button:disabled{opacity:.45;cursor:default}
 #fen{flex:1 1 220px;font:16px/1.2 ui-monospace,Menlo,monospace;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal);color:var(--on)}
 .help{display:grid;gap:14px;margin-top:6px}.help h3{font-size:16px;margin:0 0 4px}.help p{margin:0;color:var(--onm);font-size:15px}
 #cHelp summary{min-height:28px}#cHelp summary h2{display:inline}
-.pl.pside{margin-left:32px;padding:6px 0;flex-wrap:nowrap}.pside b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pside .small{white-space:nowrap}
+.pl.pside{margin-left:32px;padding:6px 0;flex-wrap:nowrap}.pside b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}.pside .clk,.pside .flg,.pside .sw{flex:none}.pside .ns{display:none}
+@media(max-width:640px){.pside .nf{display:none}.pside .ns{display:inline}.pside .clk{font-size:19px}}.pside .small{white-space:nowrap}
 .side .scol{display:contents}
 .games{display:flex;gap:10px;align-items:center;margin-top:clamp(16px,2.4vw,26px)}
 .gscroll{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;flex:1;padding:2px 2px 6px}
@@ -302,10 +303,11 @@ body.fs .lcol{position:static!important;width:auto!important;display:flex;gap:18
 body.fs #fsMain,body.fs #fsSide{display:flex!important;flex-direction:column;gap:8px;min-width:0}
 body.fs #fsSide{width:min(440px,38vw);max-height:100%;overflow:auto}
 body.fs #fsSide>*{margin-left:0!important;margin-right:0!important}
-body.fs .bwrap{grid-template-columns:22px var(--bs,520px)!important}
-body.fs .pl.pside{width:calc(var(--bs,520px) + 32px)!important;padding-left:32px}
+body.fs .bwrap{grid-template-columns:22px var(--bs,520px)!important;gap:10px!important}
+body.fs .pl.pside{width:calc(var(--bs,520px) + 32px)!important;padding-left:32px;margin-left:0!important;box-sizing:border-box}
 body.fs #fsBar .pclk b{font-size:clamp(30px,5vw,48px)}
 #fsBar:empty{display:none}
+@media(max-width:640px){body.fs .vev{font-size:18px;min-width:64px;padding:6px 8px}body.fs #vTxt{font-size:15px}body.fs .verdict{gap:10px}}
 body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs #fsSide .gcbar{padding-left:0!important;margin-left:0!important;width:auto!important;justify-content:flex-start}
 @media(orientation:portrait){body.fs .lcol{flex-direction:column;align-items:center}body.fs #fsSide{width:min(100%,calc(var(--bs,520px) + 32px));max-height:42vh}}
 .psub{margin:16px 0 4px;font-size:15px}
@@ -1123,8 +1125,10 @@ const DESK=matchMedia('(min-width:1000px) and (min-height:560px)');
 function fitBoard(){
  const app=$('app'),lc=document.querySelector('.lcol'),rs=document.documentElement.style;
  if(document.body.classList.contains('fs')){const sd=$('fsSide'),port=innerHeight>innerWidth,ptb=($('pTop').hidden?0:$('pTop').offsetHeight+8)+($('pBot').hidden?0:$('pBot').offsetHeight+8);
-  const bs=port?Math.min(innerWidth-56,innerHeight-24-ptb-sd.offsetHeight-12):Math.min(innerHeight-24-ptb,innerWidth-56-sd.offsetWidth-18);
-  rs.setProperty('--bs',Math.floor(Math.max(200,bs))+'px');return}
+  const side=Math.min(sd.scrollHeight,Math.max(150,innerHeight*.26));
+  const bs=port?Math.min(innerWidth-56,innerHeight-24-ptb-side-12):Math.min(innerHeight-24-ptb,innerWidth-56-sd.offsetWidth-18);
+  rs.setProperty('--bs',Math.floor(Math.max(200,bs))+'px');sd.style.maxHeight=port?Math.max(120,innerHeight-24-ptb-Math.floor(Math.max(200,bs))-12)+'px':'';return}
+ $('fsSide').style.maxHeight='';
  if(!DESK.matches||app.classList.contains('empty')){rs.removeProperty('--bs');return}
  for(let k=0;k<3;k++){
   const others=lc.offsetHeight-$('bwrap').offsetHeight,cur=parseFloat(rs.getPropertyValue('--bs'))||0;
@@ -1147,7 +1151,7 @@ function renderLiveBar(){
  let low='';
  if(on&&!L.paused&&main.length){const n=main.length,a=L.arr?.[n-1],base=a?a+(+L.delay||0)*1000:(L.t0||L.at||Date.now()),ck=side==='w'?wc:bc,ms=toMs(ck);
   if(ms!=null&&main.length>=2){const left=ms-(Date.now()-base);const t=fmtMs(left);if(side==='w')wc=t;else bc=t;if(left<60000)low=side}}
- const row=(c,p,ck)=>`<span class="sw ${c}"></span>${p?.fed&&flag(p.fed)?`<span class="flg" title="${esc(land(p.fed))}">${flag(p.fed)}</span>`:''}<b>${esc(p?((p.title?p.title+' ':'')+p.name):(c==='w'?'Hvit':'Svart'))}</b><span class="small">${esc([p?.elo,p?.fed].filter(Boolean).join(' · '))}</span><span class="clk${on&&side===c?' on':''}${low===c?' low':''}" title="Tid igjen${on&&side===c?' – teller ned for spilleren i trekk':''}">${esc(clkTxt(ck))||'–'}</span>`;
+ const row=(c,p,ck)=>`<span class="sw ${c}"></span>${p?.fed&&flag(p.fed)?`<span class="flg" title="${esc(land(p.fed))}">${flag(p.fed)}</span>`:''}<b title="${esc(p?((p.title?p.title+' ':'')+p.name):'')}"><span class="nf">${esc(p?((p.title?p.title+' ':'')+p.name):(c==='w'?'Hvit':'Svart'))}</span><span class="ns">${esc(p?((p.title?p.title+' ':'')+lastName(p.name)):(c==='w'?'Hvit':'Svart'))}</span></b><span class="small">${esc([p?.elo,p?.fed&&!flag(p.fed)?p.fed:''].filter(Boolean).join(' · '))}</span><span class="clk${on&&side===c?' on':''}${low===c?' low':''}" title="Tid igjen${on&&side===c?' – teller ned for spilleren i trekk':''}">${esc(clkTxt(ck))||'–'}</span>`;
  const top=S.flip?row('w',L.white,wc):row('b',L.black,bc),bot=S.flip?row('b',L.black,bc):row('w',L.white,wc);
  $('pTop').innerHTML=top;$('pBot').innerHTML=bot;
  $('lEv').textContent=L.ev||'Direkte parti';$('lDot').className='rd'+(on&&!L.paused&&!L.stopped?'':' off');
