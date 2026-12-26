@@ -162,7 +162,8 @@ button:disabled{opacity:.45;cursor:default}
 select{font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal2);color:var(--on);padding:0 8px}
 #livePick{margin-top:14px}
 #livePick input{min-height:44px;font:16px Inter,system-ui,sans-serif;padding:0 10px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal);color:var(--on);flex:1 1 260px}
-.tour{padding:12px 0;border-top:1px solid var(--wal3)}.tgrp{margin:14px 0 2px;font-size:15px;color:var(--onm)}.tgrp.now{color:#ff6b6b}.twhen{display:block;font-weight:600;color:var(--on)}
+.tour{padding:12px 0;border-top:1px solid var(--wal3)}.tgrp{margin:14px 0 2px;font-size:15px;color:var(--onm)}.tgrpd>summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center}.tgrpd>summary::before{content:'▸ ';margin-right:4px}.tgrpd[open]>summary::before{content:'▾ '}
+.tday{margin:12px 0 0;font-weight:700;font-size:13.5px;color:var(--onm)}.tday::first-letter{text-transform:uppercase}.tev .enm{font-size:16px}.tsub{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--wal3)}.snm{display:block;font-size:14.5px}.sline{font-size:13.5px;color:var(--onm);margin-top:2px}.sline .live{color:#ff6b6b;font-weight:700}.sbtn{margin-top:8px}.rds{margin-top:6px}.rds summary{cursor:pointer;font-size:13.5px;color:var(--onm);min-height:34px;display:flex;align-items:center}.rhd{margin:10px 0}.tgrp.now{color:#ff6b6b}.twhen{display:block;font-weight:600;color:var(--on)}
 .tour b{font-size:17px}
 .rounds,.gms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rounds button.on{border-color:#ff4d4d}
@@ -1189,17 +1190,36 @@ function tourWhen(t,now){const R=roundTimes(t);const on=R.find(x=>x.r.ongoing);i
  const nx=R.filter(x=>!x.r.finished&&(x.at>=now-3600e3||!x.r.startsAt)).sort((a,b)=>a.at-b.at)[0];
  const done=R.every(x=>x.r.finished);if(!done&&nx)return{at:nx.at,st:2,cur:nx.r};
  const lf=R.filter(x=>x.r.finished).sort((a,b)=>b.at-a.at)[0]||R[R.length-1];return{at:lf?.at||0,st:0,cur:lf?.r}}
+let LPS=0,LPY=null;
+/* hold oversikten i ro: til toppen av panelet når en runde åpnes, tilbake til samme sted etterpå */
+function lpTop(back){const P=$('livePick');if(back!==undefined){$('lpList').scrollTop=back;if(LPY!=null)window.scrollTo(0,LPY);return}const y=P.getBoundingClientRect().top;if(y<0||y>innerHeight*.5)P.scrollIntoView({block:'start'})}
+function fmtDay(ms){const d=new Date(ms),t=new Date();t.setHours(0,0,0,0);const n=Math.round((new Date(d).setHours(0,0,0,0)-t)/864e5);
+ return n===0?'I dag':n===1?'I morgen':n===-1?'I går':d.toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'})}
+const fmtHM=ms=>new Date(ms).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'});
+/* delturneringens navn uten arrangementsnavnet foran */
+function subName(name,grp){let n=String(name||'');if(grp&&n.toLowerCase().startsWith(grp.toLowerCase()))n=n.slice(grp.length);n=n.replace(/^[\s|\-–:,]+/,'').trim().replace(/\s*\|\s*/g,' · ');return n}
 function renderTours(){
  const f=$('lpFilter').value.trim().toLowerCase(),now=Date.now();
- const list=TOURS.filter(t=>!f||String(t.tour.name).toLowerCase().includes(f)).map(t=>({t,w:tourWhen(t,now)}))
-  .sort((a,b)=>a.w.st===b.w.st?(a.w.at||Infinity)-(b.w.at||Infinity):([0,1,2].indexOf(a.w.st)-[0,1,2].indexOf(b.w.st)));
- const HD=['✅ Ferdig','🔴 Pågår nå','📅 Kommer'];let prev=-1;
- $('lpList').innerHTML=list.length?list.map(({t,w})=>{const i=t.tour.info||{};
-  const hd=w.st!==prev?`<h3 class="tgrp${w.st===1?' now':''}">${HD[w.st]}</h3>`:'';prev=w.st;
-  const R=roundTimes(t).sort((a,b)=>(a.at||Infinity)-(b.at||Infinity)||a.i-b.i);
-  const when=w.at?`${w.cur?esc(w.cur.name)+': ':''}${w.st===1?'pågår':esc(fmtT(w.at))}`:'';
-  return `${hd}<div class="tour"><b>${esc(t.tour.name)}</b><div class="small">${esc([when&&'',i.tc,i.location].filter(Boolean).join(' · '))}${when?`<span class="twhen">${when}</span>`:''}</div><div class="rounds">${R.map(({r,at})=>`<button data-r="${esc(r.id)}" class="${r.ongoing?'on':''}">${esc(r.name)}${r.ongoing?' · pågår':r.finished?' · ferdig':r.startsAt?' · '+esc(fmtT(r.startsAt)):at>now?' · etter forrige':''}</button>`).join('')}</div></div>`}).join(''):'<p class="small">Ingen turneringer passer søket.</p>';
- const L=$('lpList'),nw=L.querySelector('.tgrp.now')||L.querySelectorAll('.tgrp')[1];if(nw&&L.scrollHeight>L.clientHeight+20)L.scrollTop=nw.offsetTop-L.offsetTop-4;
+ const ev=new Map();
+ for(const t of TOURS){const grp=t.group||t.tour.name;if(f&&!(String(t.tour.name)+' '+grp).toLowerCase().includes(f))continue;
+  if(!ev.has(grp))ev.set(grp,{grp,subs:[]});ev.get(grp).subs.push({t,w:tourWhen(t,now)})}
+ const E=[...ev.values()].map(e=>{const ord=x=>x.w.st===1?0:x.w.st===2?1:2;e.subs.sort((a,b)=>ord(a)-ord(b)||(a.w.at||Infinity)-(b.w.at||Infinity));
+  const s0=e.subs[0];e.st=s0.w.st;e.at=e.st===0?Math.max(...e.subs.map(x=>x.w.at||0)):s0.w.at;return e});
+ const by=st=>E.filter(e=>e.st===st).sort((a,b)=>(a.at||Infinity)-(b.at||Infinity));
+ const sub=(x,grp,single)=>{const t=x.t,w=x.w,R=roundTimes(t).sort((a,b)=>(a.at||Infinity)-(b.at||Infinity)||a.i-b.i),c=w.cur;
+  const nm=single?'':subName(t.tour.name,grp)||t.tour.name;
+  const line=w.st===1?`<span class="live">🔴 ${esc(c?.name||'')} pågår</span>`:w.st===2?(w.at?`Neste: ${esc(c?.name||'')} · ${esc(fmtT(w.at))}`:`Neste: ${esc(c?.name||'')} · tid ikke oppgitt`):`Ferdig${w.at?' · siste runde '+esc(fmtT(w.at)):''}`;
+  const main=c?`<button data-r="${esc(c.id)}" class="${w.st===1?'pri':''}">${w.st===1?'▶ Se partiene':w.st===2?'Åpne '+esc(c.name):'Se siste runde'}</button>`:'';
+  return `<div class="tsub">${nm?`<b class="snm">${esc(nm)}</b>`:''}<div class="sline">${line}</div><div class="row sbtn">${main}</div>
+   ${R.length>1?`<details class="rds"><summary>Alle runder (${R.length})</summary><div class="rounds">${R.map(({r,at})=>`<button data-r="${esc(r.id)}" class="${r.ongoing?'on':''}">${esc(r.name)}${r.ongoing?' · pågår':r.finished?' · ferdig':r.startsAt?' · '+esc(fmtT(r.startsAt)):at>now?' · etter forrige':''}</button>`).join('')}</div></details>`:''}</div>`};
+ const card=e=>{const i=e.subs[0].t.tour.info||{},single=e.subs.length===1&&!subName(e.subs[0].t.tour.name,e.grp);
+  return `<div class="tour tev"><b class="enm">${esc(single?e.subs[0].t.tour.name:e.grp)}</b><div class="small">${esc([i.location,e.subs.length>1?e.subs.length+' grupper':i.tc].filter(Boolean).join(' · '))}</div>${e.subs.map(x=>sub(x,e.grp,single)).join('')}</div>`};
+ const done=by(0),live=by(1),next=by(2);let h='';
+ if(done.length)h+=`<details class="tgrpd"><summary class="tgrp">✅ Ferdig (${done.length})</summary>${done.map(card).join('')}</details>`;
+ h+=`<h3 class="tgrp now">🔴 Pågår nå</h3>`+(live.length?live.map(card).join(''):'<p class="small">Ingen sendinger pågår akkurat nå.</p>');
+ if(next.length){h+=`<h3 class="tgrp">📅 Kommer</h3>`;let day='';for(const e of next){const d=e.at?fmtDay(e.at):'Tid ikke oppgitt';if(d!==day){h+=`<div class="tday">${esc(d)}</div>`;day=d}h+=card(e)}}
+ $('lpList').innerHTML=E.length?h:'<p class="small">Ingen turneringer passer søket.</p>';
+ const L=$('lpList'),nw=L.querySelector('.tgrp.now');if(nw&&L.scrollHeight>L.clientHeight+20)L.scrollTop=nw.offsetTop-L.offsetTop-4;
 }
 $('lpFilter').addEventListener('input',()=>{if(TOURS.length&&!ROUND)renderTours()});
 $('lpLoad').onclick=()=>loadTours();
@@ -1211,14 +1231,16 @@ async function loadRound(id){
 function renderRound(){
  const d=ROUND,r=d.round||{};
  const pn=p=>p?`${p.title?p.title+' ':''}${p.name}${p.rating?' ('+p.rating+')':''}`:'?';
- $('lpList').innerHTML=`<div class="row"><button id="lpBackT">← Alle turneringer</button><span class="small">${esc((d.tour?.name||'')+' · '+(r.name||''))}${r.delay?' · forsinket '+Math.round(r.delay/60)+' min':''}</span></div><div class="gms">${d.games.map(x=>{
+ const empty=!d.games.length,st=r.ongoing?'🔴 Pågår':r.finished?'Ferdig':r.startsAt?'Starter '+fmtT(r.startsAt):'Starter etter forrige runde';
+ $('lpList').innerHTML=`<div class="row"><button id="lpBackT">← Alle turneringer</button><button id="lpRef">↻ Oppdater</button></div><p class="rhd"><b>${esc(r.name||'')}</b> · ${esc(st)}${r.delay?' · forsinket '+Math.round(r.delay/60)+' min':''}<br><span class="small">${esc(d.tour?.name||'')}</span></p>${empty?`<p class="status">Runden har ikke startet ennå${r.startsAt?' – den starter '+esc(fmtDay(r.startsAt).toLowerCase())+' kl. '+esc(fmtHM(r.startsAt)):''}. Partiene dukker opp her når runden starter. Trykk «↻ Oppdater» da.</p>`:''}<div class="gms">${d.games.map(x=>{
   const fm=+String(x.fen||'').split(' ')[5]||1,st=x.status&&x.status!=='*'?'Ferdig '+x.status:'Pågår · trekk '+fm;
   const follow=G.games.some(g=>g.live&&g.live.game===x.id);
   return `<button class="gm" data-g="${esc(x.id)}"><span>${esc(pn(x.players?.[0]))}</span><span>${esc(pn(x.players?.[1]))}</span><span class="small">${esc(st)}${follow?' · følges':''}</span></button>`}).join('')}</div>`;
 }
 $('lpList').addEventListener('click',e=>{
- if(e.target.closest('#lpBackT')){ROUND=null;TOURS.length?renderTours():loadTours();return}
- const r=e.target.closest('[data-r]');if(r){loadRound(r.dataset.r);return}
+ if(e.target.closest('#lpBackT')){ROUND=null;TOURS.length?renderTours():loadTours();lpTop(LPS);return}
+ if(e.target.closest('#lpRef')&&ROUND){loadRound(ROUND.round.id);return}
+ const r=e.target.closest('[data-r]');if(r){LPS=$('lpList').scrollTop;LPY=window.scrollY;loadRound(r.dataset.r);lpTop();return}
  const b=e.target.closest('[data-g]');if(b&&ROUND){const x=ROUND.games.find(y=>y.id===b.dataset.g);if(!x||!/^[A-Za-z0-9]{8}$/.test(x.id))return;
   const ex=G.games.find(g=>g.live&&g.live.game===x.id);if(ex){switchTo(ex.id);closePick();return}
   const P=x.players||[];
