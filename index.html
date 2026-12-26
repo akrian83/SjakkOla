@@ -163,8 +163,9 @@ select{font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px s
 #livePick{margin-top:14px}
 #livePick input{min-height:44px;font:16px Inter,system-ui,sans-serif;padding:0 10px;border-radius:8px;border:1px solid var(--wal3);background:var(--wal);color:var(--on);flex:1 1 260px}
 .tour{padding:12px 0;border-top:1px solid var(--wal3)}.vmat{display:block;font-size:13px;color:var(--onm);margin-top:2px}button.sm{min-height:34px;padding:0 10px;font-size:13px}
+.flg{font-size:18px;line-height:1}.psr{margin:4px 0 6px;gap:8px;flex-wrap:wrap}
 .tgrp{margin:14px 0 2px;font-size:15px;color:var(--onm)}.tgrpd>summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center}.tgrpd>summary::before{content:'▸ ';margin-right:4px}.tgrpd[open]>summary::before{content:'▾ '}
-.tday{margin:12px 0 0;font-weight:700;font-size:13.5px;color:var(--onm)}.tday::first-letter{text-transform:uppercase}.tev .enm{font-size:16px}.tsub{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--wal3)}.snm{display:block;font-size:14.5px}.sline{font-size:13.5px;color:var(--onm);margin-top:2px}.sline .live{color:#ff6b6b;font-weight:700}.sbtn{margin-top:8px}.rds{margin-top:6px}.rds summary{cursor:pointer;font-size:13.5px;color:var(--onm);min-height:34px;display:flex;align-items:center}.rhd{margin:10px 0}.tgrp.now{color:#ff6b6b}.twhen{display:block;font-weight:600;color:var(--on)}
+.tday{margin:12px 0 0;font-weight:700;font-size:13.5px;color:var(--onm)}.tday::first-letter{text-transform:uppercase}.tev .enm{font-size:16px}.tsub{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--wal3)}.snm{display:block;font-size:14.5px}.sline{font-size:13.5px;color:var(--onm);margin-top:2px}.sline .tlive{color:#ff6b6b;font-weight:700}.sbtn{margin-top:8px}.rds{margin-top:6px}.rds summary{cursor:pointer;font-size:13.5px;color:var(--onm);min-height:34px;display:flex;align-items:center}.rhd{margin:10px 0}.tgrp.now{color:#ff6b6b}.twhen{display:block;font-weight:600;color:var(--on)}
 .tour b{font-size:17px}
 .rounds,.gms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rounds button.on{border-color:#ff4d4d}
@@ -326,7 +327,7 @@ body.fs #fsSide .verdict,body.fs #fsSide #tools,body.fs #fsSide .devbar,body.fs 
   <section class="card" id="livePick" hidden>
    <div class="hd"><h2>Følg et direkte parti</h2><button id="lpClose">Lukk</button></div>
    <div class="row"><input id="lpUrl" placeholder="Lim inn lenke til parti eller runde på Lichess" autocomplete="off"><button id="lpGo" class="pri">Følg</button></div>
-   <div class="row" style="margin-top:8px"><input id="lpFilter" placeholder="Filtrer turneringer, f.eks. World Rapid" autocomplete="off"><button id="lpLoad">Hent sendinger</button></div>
+   <div class="row" style="margin-top:8px"><input id="lpFilter" placeholder="Søk turnering, spiller eller land – f.eks. World Rapid, Carlsen, Norge" autocomplete="off"><button id="lpLoad">Hent sendinger</button><button id="lpNor" title="Finn partier med norske spillere i pågående og kommende runder">🇳🇴 Norske spillere</button></div>
    <p class="status" id="lpMsg"></p>
    <div id="lpList"></div>
    <details><summary>Lim inn PGN i stedet</summary><textarea id="lpPgn" aria-label="PGN"></textarea><button id="lpPgnGo">Importer PGN</button></details>
@@ -1012,7 +1013,7 @@ function clean(x){
  const o={id:String(x.id||gid()),name:String(x.name||'Spill').slice(0,60),img:!!x.img,flags:Array.isArray(x.flags)?x.flags.map(String):[],S:{root:x.S.root,moves:m,idx:Math.min(+x.S.idx||0,m.length),flip:!!x.S.flip}};
  const L=x.live;
  if(L&&typeof L==='object'&&/^(bc|li)$/.test(L.kind)&&/^[A-Za-z0-9]{8}$/.test(L.game)&&(L.kind==='li'||/^[A-Za-z0-9]{8}$/.test(L.round))){
-  o.live={kind:L.kind,round:L.round,game:L.game,int:[15,20,30,60].includes(+L.int)?+L.int:20,result:String(L.result||'*'),white:L.white||null,black:L.black||null,ev:String(L.ev||''),url:String(L.url||''),delay:+L.delay||0,at:+L.at||0,paused:!!L.paused};
+  o.live={kind:L.kind,round:L.round,game:L.game,int:[10,15,20,30,60].includes(+L.int)?+L.int:20,result:String(L.result||'*'),white:L.white||null,black:L.black||null,ev:String(L.ev||''),url:String(L.url||''),delay:Math.max(0,Math.min(1800,+L.delay||0)),odelay:+L.odelay||0,at:+L.at||0,paused:!!L.paused};
   o.main=Array.isArray(x.main)?x.main.filter(m=>m&&m.fen&&m.san):[];o.guesses=Array.isArray(x.guesses)?x.guesses.slice(0,30):[];o.guess=x.guess&&x.guess.base?x.guess:null}
  if(x.mode&&typeof x.mode==='object'&&/^(ai|clock|puzzle|open|review|online)$/.test(x.mode.t))o.mode=x.mode;
  return o;
@@ -1142,7 +1143,7 @@ function renderLiveBar(){
  let low='';
  if(on&&!L.paused&&main.length){const n=main.length,a=L.arr?.[n-1],base=a?a+(+L.delay||0)*1000:(L.t0||L.at||Date.now()),ck=side==='w'?wc:bc,ms=toMs(ck);
   if(ms!=null&&main.length>=2){const left=ms-(Date.now()-base);const t=fmtMs(left);if(side==='w')wc=t;else bc=t;if(left<60000)low=side}}
- const row=(c,p,ck)=>`<span class="sw ${c}"></span><b>${esc(p?((p.title?p.title+' ':'')+p.name):(c==='w'?'Hvit':'Svart'))}</b><span class="small">${esc([p?.elo,p?.fed].filter(Boolean).join(' · '))}</span><span class="clk${on&&side===c?' on':''}${low===c?' low':''}" title="Tid igjen${on&&side===c?' – teller ned for spilleren i trekk':''}">${esc(clkTxt(ck))||'–'}</span>`;
+ const row=(c,p,ck)=>`<span class="sw ${c}"></span>${p?.fed&&flag(p.fed)?`<span class="flg" title="${esc(land(p.fed))}">${flag(p.fed)}</span>`:''}<b>${esc(p?((p.title?p.title+' ':'')+p.name):(c==='w'?'Hvit':'Svart'))}</b><span class="small">${esc([p?.elo,p?.fed].filter(Boolean).join(' · '))}</span><span class="clk${on&&side===c?' on':''}${low===c?' low':''}" title="Tid igjen${on&&side===c?' – teller ned for spilleren i trekk':''}">${esc(clkTxt(ck))||'–'}</span>`;
  const top=S.flip?row('w',L.white,wc):row('b',L.black,bc),bot=S.flip?row('b',L.black,bc):row('w',L.white,wc);
  $('pTop').innerHTML=top;$('pBot').innerHTML=bot;
  $('lEv').textContent=L.ev||'Direkte parti';$('lDot').className='rd'+(on&&!L.paused&&!L.stopped?'':' off');
@@ -1205,7 +1206,7 @@ function closePick(){$('livePick').hidden=true}
 $('lpClose').onclick=closePick;
 const fmtT=ms=>new Date(ms).toLocaleString('nb-NO',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 async function loadTours(){
- ROUND=null;$('lpList').innerHTML='<p class="small">Henter sendinger fra Lichess…</p>';
+ ROUND=null;PSR=null;$('lpList').innerHTML='<p class="small">Henter sendinger fra Lichess…</p>';
  try{const txt=await kfetch('https://lichess.org/api/broadcast?nb=40',400000,true);
   TOURS=txt.split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(x=>x&&x.tour&&Array.isArray(x.rounds));
   if(!TOURS.length)throw{code:'parse'};renderTours()}
@@ -1221,6 +1222,17 @@ function tourWhen(t,now){const R=roundTimes(t);const on=R.find(x=>x.r.ongoing);i
 let LPS=0,LPY=null;
 /* hold oversikten i ro: til toppen av panelet når en runde åpnes, tilbake til samme sted etterpå */
 function lpTop(back){const P=$('livePick');if(back!==undefined){$('lpList').scrollTop=back;if(LPY!=null)window.scrollTo(0,LPY);return}const y=P.getBoundingClientRect().top;if(y<0||y>innerHeight*.5)P.scrollIntoView({block:'start'})}
+/* FIDE-forbund -> landkode for flagg */
+const FED=(()=>{const o={},t='AFG AF ALB AL ALG DZ AND AD ANG AO ANT AG ARG AR ARM AM ARU AW AUS AU AUT AT AZE AZ BAH BS BRN BH BAN BD BAR BB BLR BY BEL BE BIZ BZ BER BM BHU BT BOL BO BIH BA BOT BW BRA BR IVB VG BRU BN BUL BG BUR BF BDI BI CAM KH CMR CM CAN CA CPV CV CAY KY CAF CF CHA TD CHI CL CHN CN TPE TW COL CO COM KM CGO CG COD CD CRC CR CIV CI CRO HR CUB CU CUW CW CYP CY CZE CZ DEN DK DJI DJ DMA DM DOM DO ECU EC EGY EG ESA SV GEQ GQ ERI ER EST EE SWZ SZ ETH ET FAI FO FIJ FJ FIN FI FRA FR GAB GA GAM GM GEO GE GER DE GHA GH GRE GR GRN GD GUM GU GUA GT GCI GG GUY GY HAI HT HON HN HKG HK HUN HU ISL IS IND IN INA ID IRI IR IRQ IQ IRL IE IOM IM ISR IL ITA IT JAM JM JPN JP JCI JE JOR JO KAZ KZ KEN KE KOS XK KUW KW KGZ KG LAO LA LAT LV LBN LB LES LS LBR LR LBA LY LIE LI LTU LT LUX LU MAC MO MAD MG MAW MW MAS MY MDV MV MLI ML MLT MT MTN MR MRI MU MEX MX MDA MD MNC MC MGL MN MNE ME MAR MA MOZ MZ MYA MM NAM NA NRU NR NEP NP NED NL AHO CW NZL NZ NCA NI NIG NE NGR NG MKD MK NOR NO OMA OM PAK PK PLW PW PLE PS PAN PA PNG PG PAR PY PER PE PHI PH POL PL POR PT PUR PR QAT QA ROU RO RUS RU RWA RW SMR SM STP ST KSA SA SEN SN SRB RS SEY SC SLE SL SGP SG SVK SK SLO SI SOL SB SOM SO RSA ZA KOR KR PRK KP SSD SS ESP ES SRI LK SUD SD SUR SR SWE SE SUI CH SYR SY TJK TJ TAN TZ THA TH TLS TL TOG TG TGA TO TTO TT TUN TN TUR TR TKM TM UGA UG UKR UA UAE AE USA US URU UY ISV VI UZB UZ VAN VU VEN VE VIE VN YEM YE ZAM ZM ZIM ZW SKN KN LCA LC VIN VC'.split(' ');for(let i=0;i<t.length;i+=2)o[t[i]]=t[i+1];return o})();
+const SUBF={ENG:['🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}','England'],SCO:['🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}','Skottland'],WLS:['🏴\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}','Wales'],FID:['🏳️','FIDE (nøytral)']};
+let RNAME=null;try{RNAME=new Intl.DisplayNames(['nb'],{type:'region'})}catch(e){}
+function flag(fed){fed=String(fed||'').toUpperCase();if(SUBF[fed])return SUBF[fed][0];const c=FED[fed];return c?String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):''}
+function land(fed){fed=String(fed||'').toUpperCase();if(SUBF[fed])return SUBF[fed][1];const c=FED[fed];try{return c&&RNAME?RNAME.of(c):fed}catch(e){return fed}}
+const FADJ={norsk:'NOR',norske:'NOR',svensk:'SWE',svenske:'SWE',dansk:'DEN',danske:'DEN',finsk:'FIN',finske:'FIN',islandsk:'ISL',tysk:'GER',tyske:'GER',indisk:'IND',indiske:'IND',kinesisk:'CHN',amerikansk:'USA',amerikanske:'USA',russisk:'RUS',fransk:'FRA',spansk:'ESP',nederlandsk:'NED',polsk:'POL',ukrainsk:'UKR',iransk:'IRI',tyrkisk:'TUR',usbekisk:'UZB',engelsk:'ENG',britisk:'ENG'};
+/* treffer spilleren søket? navn, FIDE-kode, landnavn på norsk eller «norsk» */
+function pMatch(pl,q){if(!pl||!q)return false;q=q.toLowerCase().trim();const fed=String(pl.fed||'').toUpperCase();
+ if(String(pl.name||'').toLowerCase().includes(q))return true;if(fed&&fed.toLowerCase()===q)return true;if(FADJ[q]&&FADJ[q]===fed)return true;
+ const ln=String(land(fed)||'').toLowerCase();return q.length>=3&&!!ln&&ln.startsWith(q)}
 function fmtDay(ms){const d=new Date(ms),t=new Date();t.setHours(0,0,0,0);const n=Math.round((new Date(d).setHours(0,0,0,0)-t)/864e5);
  return n===0?'I dag':n===1?'I morgen':n===-1?'I går':d.toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'})}
 const fmtHM=ms=>new Date(ms).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'});
@@ -1236,43 +1248,65 @@ function renderTours(){
  const by=st=>E.filter(e=>e.st===st).sort((a,b)=>(a.at||Infinity)-(b.at||Infinity));
  const sub=(x,grp,single)=>{const t=x.t,w=x.w,R=roundTimes(t).sort((a,b)=>(a.at||Infinity)-(b.at||Infinity)||a.i-b.i),c=w.cur;
   const nm=single?'':subName(t.tour.name,grp)||t.tour.name;
-  const line=w.st===1?`<span class="live">🔴 ${esc(c?.name||'')} pågår</span>`:w.st===2?(w.at?`Neste: ${esc(c?.name||'')} · ${esc(fmtT(w.at))}`:`Neste: ${esc(c?.name||'')} · tid ikke oppgitt`):`Ferdig${w.at?' · siste runde '+esc(fmtT(w.at)):''}`;
+  const line=w.st===1?`<span class="tlive">🔴 ${esc(c?.name||'')} pågår</span>`:w.st===2?(w.at?`Neste: ${esc(c?.name||'')} · ${esc(fmtT(w.at))}`:`Neste: ${esc(c?.name||'')} · tid ikke oppgitt`):`Ferdig${w.at?' · siste runde '+esc(fmtT(w.at)):''}`;
   const main=c?`<button data-r="${esc(c.id)}" class="${w.st===1?'pri':''}">${w.st===1?'▶ Se partiene':w.st===2?'Åpne '+esc(c.name):'Se siste runde'}</button>`:'';
   return `<div class="tsub">${nm?`<b class="snm">${esc(nm)}</b>`:''}<div class="sline">${line}</div><div class="row sbtn">${main}</div>
    ${R.length>1?`<details class="rds"><summary>Alle runder (${R.length})</summary><div class="rounds">${R.map(({r,at})=>`<button data-r="${esc(r.id)}" class="${r.ongoing?'on':''}">${esc(r.name)}${r.ongoing?' · pågår':r.finished?' · ferdig':r.startsAt?' · '+esc(fmtT(r.startsAt)):at>now?' · etter forrige':''}</button>`).join('')}</div></details>`:''}</div>`};
  const card=e=>{const i=e.subs[0].t.tour.info||{},single=e.subs.length===1&&!subName(e.subs[0].t.tour.name,e.grp);
   return `<div class="tour tev"><b class="enm">${esc(single?e.subs[0].t.tour.name:e.grp)}</b><div class="small">${esc([i.location,e.subs.length>1?e.subs.length+' grupper':i.tc].filter(Boolean).join(' · '))}</div>${e.subs.map(x=>sub(x,e.grp,single)).join('')}</div>`};
- const done=by(0),live=by(1),next=by(2);let h='';
+ const done=by(0),live=by(1),next=by(2);const fr=$('lpFilter').value.trim();let h=`<div class="row psr">${fr?`<button data-ps-go="${esc(fr)}" class="pri">🔎 Finn spillere: «${esc(fr)}»</button>`:''}</div>`;
  if(done.length)h+=`<details class="tgrpd"><summary class="tgrp">✅ Ferdig (${done.length})</summary>${done.map(card).join('')}</details>`;
  h+=`<h3 class="tgrp now">🔴 Pågår nå</h3>`+(live.length?live.map(card).join(''):'<p class="small">Ingen sendinger pågår akkurat nå.</p>');
  if(next.length){h+=`<h3 class="tgrp">📅 Kommer</h3>`;let day='';for(const e of next){const d=e.at?fmtDay(e.at):'Tid ikke oppgitt';if(d!==day){h+=`<div class="tday">${esc(d)}</div>`;day=d}h+=card(e)}}
- $('lpList').innerHTML=E.length?h:'<p class="small">Ingen turneringer passer søket.</p>';
- const L=$('lpList'),nw=L.querySelector('.tgrp.now');if(nw&&L.scrollHeight>L.clientHeight+20)L.scrollTop=nw.offsetTop-L.offsetTop-4;
+ $('lpList').innerHTML=E.length?h:h.split('<h3')[0]+`<p class="small">Ingen turneringer heter «${esc(f)}». Trykk «🔎 Finn spillere» for å lete etter en spiller eller et land.</p>`;
+ const L=$('lpList'),nw=L.querySelector('.tgrp.now');if(!fr&&nw&&L.scrollHeight>L.clientHeight+20)L.scrollTop=nw.offsetTop-L.offsetTop-4;
 }
-$('lpFilter').addEventListener('input',()=>{if(TOURS.length&&!ROUND)renderTours()});
+$('lpFilter').addEventListener('input',()=>{if(TOURS.length&&!ROUND&&!PSR)renderTours()});
+$('lpList').addEventListener('input',e=>{if(e.target.id==='lpRq'&&ROUND){const pos=e.target.selectionStart;renderRound();const i=$('lpRq');i.focus();i.setSelectionRange(pos,pos)}});
 $('lpLoad').onclick=()=>loadTours();
+$('lpNor').onclick=async()=>{if(!TOURS.length)await loadTours();if(TOURS.length){ROUND=null;playerSearch('norge');lpTop()}};
 async function loadRound(id){
  if(!/^[A-Za-z0-9]{8}$/.test(id))return;$('lpList').innerHTML='<p class="small">Henter partiene i runden…</p>';$('lpMsg').textContent='';
  try{const d=JSON.parse(await kfetch(`https://lichess.org/api/broadcast/-/-/${id}`,250000,true));if(!d||!Array.isArray(d.games))throw{code:'parse'};ROUND=d;renderRound()}
  catch(e){$('lpList').innerHTML='';$('lpMsg').textContent=e instanceof SyntaxError?'Runden har for mange partier til å hentes på én gang.':lerr(e);$('lpMsg').className='status warn'}
 }
+let RQ='';
 function renderRound(){
  const d=ROUND,r=d.round||{};
- const pn=p=>p?`${p.title?p.title+' ':''}${p.name}${p.rating?' ('+p.rating+')':''}`:'?';
+ const pn=p=>p?`${flag(p.fed)?flag(p.fed)+' ':''}${p.title?p.title+' ':''}${p.name}${p.rating?' ('+p.rating+')':''}`:'?';
+ const q=($('lpRq')?.value||RQ||'').trim();RQ=q;const games=q?d.games.filter(x=>(x.players||[]).some(pl=>pMatch(pl,q))):d.games;
  const empty=!d.games.length,st=r.ongoing?'🔴 Pågår':r.finished?'Ferdig':r.startsAt?'Starter '+fmtT(r.startsAt):'Starter etter forrige runde';
- $('lpList').innerHTML=`<div class="row"><button id="lpBackT">← Alle turneringer</button><button id="lpRef">↻ Oppdater</button></div><p class="rhd"><b>${esc(r.name||'')}</b> · ${esc(st)}${r.delay?' · forsinket '+Math.round(r.delay/60)+' min':''}<br><span class="small">${esc(d.tour?.name||'')}</span></p>${empty?`<p class="status">Runden har ikke startet ennå${r.startsAt?' – den starter '+esc(fmtDay(r.startsAt).toLowerCase())+' kl. '+esc(fmtHM(r.startsAt)):''}. Partiene dukker opp her når runden starter. Trykk «↻ Oppdater» da.</p>`:''}<div class="gms">${d.games.map(x=>{
+ $('lpList').innerHTML=`<div class="row"><button id="lpBackT">← Alle turneringer</button><button id="lpRef">↻ Oppdater</button></div><p class="rhd"><b>${esc(r.name||'')}</b> · ${esc(st)}${r.delay?' · forsinket '+Math.round(r.delay/60)+' min':''}<br><span class="small">${esc(d.tour?.name||'')}</span></p>${empty?`<p class="status">Runden har ikke startet ennå${r.startsAt?' – den starter '+esc(fmtDay(r.startsAt).toLowerCase())+' kl. '+esc(fmtHM(r.startsAt)):''}. Partiene dukker opp her når runden starter. Trykk «↻ Oppdater» da.</p>`:''}${empty?'':`<div class="row"><input id="lpRq" placeholder="Finn spiller eller land i runden, f.eks. Norge" value="${esc(q)}" autocomplete="off"></div>${q?`<p class="small">${games.length} av ${d.games.length} partier passer «${esc(q)}».</p>`:''}`}<div class="gms">${games.map(x=>{
   const fm=+String(x.fen||'').split(' ')[5]||1,st=x.status&&x.status!=='*'?'Ferdig '+x.status:'Pågår · trekk '+fm;
   const follow=G.games.some(g=>g.live&&g.live.game===x.id);
   return `<button class="gm" data-g="${esc(x.id)}"><span>${esc(pn(x.players?.[0]))}</span><span>${esc(pn(x.players?.[1]))}</span><span class="small">${esc(st)}${follow?' · følges':''}</span></button>`}).join('')}</div>`;
 }
+/* søk etter spiller/land i pågående runder og runder som starter innen et døgn */
+let PSR=null;const RC=new Map();
+async function playerSearch(q){if(!TOURS.length)return;PSR={q,hits:[],busy:true,done:0,n:0};renderPSR();
+ const now=Date.now(),ids=[];for(const t of TOURS){for(const{r,at}of roundTimes(t)){if(r.ongoing||(!r.finished&&at&&at>now-6*3600e3&&at<now+24*3600e3))ids.push(r.id)}}
+ PSR.n=ids.length;const my=PSR;let i=0;
+ const work=async()=>{while(i<ids.length&&PSR===my){const id=ids[i++];try{let d=RC.get(id);if(!d||now-d.at>60000){d=JSON.parse(await kfetch(`https://lichess.org/api/broadcast/-/-/${id}`,250000,true));d.at=Date.now();RC.set(id,d)}
+   for(const x of d.games||[])if((x.players||[]).some(pl=>pMatch(pl,q)))my.hits.push({rid:id,d,x})}catch(e){}my.done++;if(PSR===my)renderPSR()}};
+ await Promise.all([work(),work(),work()]);if(PSR===my){my.busy=false;renderPSR()}}
+function renderPSR(){const P=PSR;if(!P)return;const pn=p=>p?`${flag(p.fed)?flag(p.fed)+' ':''}${p.title?p.title+' ':''}${esc(p.name)}${p.rating?' ('+p.rating+')':''}`:'?';
+ const by=new Map();for(const h of P.hits){const k=(h.d.tour?.name||'')+' · '+(h.d.round?.name||'');if(!by.has(k))by.set(k,[]);by.get(k).push(h)}
+ $('lpList').innerHTML=`<div class="row"><button id="lpBackS">← Alle turneringer</button></div><p class="rhd"><b>Spillere: «${esc(P.q)}»</b><br><span class="small">${P.busy?`Leter i pågående og kommende runder … ${P.done} av ${P.n}`:`${P.hits.length} partier funnet i ${P.n} runder (pågående og neste døgn).`}</span></p>
+ ${[...by].map(([k,hs])=>`<div class="tsub"><b class="snm">${esc(k)}</b><div class="gms">${hs.map(h=>{const x=h.x,st=x.status&&x.status!=='*'?'Ferdig '+x.status:h.d.round?.ongoing?'Pågår':'Ikke startet';return `<button class="gm" data-pg="${esc(h.rid)}|${esc(x.id)}"><span>${pn(x.players?.[0])}</span><span>${pn(x.players?.[1])}</span><span class="small">${esc(st)}</span></button>`}).join('')}</div></div>`).join('')}
+ ${!P.busy&&!P.hits.length?'<p class="small">Ingen treff. Prøv etternavn, landkode (NOR) eller land (Norge).</p>':''}`}
+function followFromRound(d,x){if(!x||!/^[A-Za-z0-9]{8}$/.test(x.id))return;const ex=G.games.find(g=>g.live&&g.live.game===x.id);if(ex){switchTo(ex.id);closePick();return}
+ const P=x.players||[];followLive({kind:'bc',round:d.round.id,game:x.id,odelay:+d.round.delay||0,white:{name:P[0]?.name||'Hvit',elo:String(P[0]?.rating||''),title:P[0]?.title||'',fed:P[0]?.fed||''},black:{name:P[1]?.name||'Svart',elo:String(P[1]?.rating||''),title:P[1]?.title||'',fed:P[1]?.fed||''}},`${lastName(P[0]?.name)} – ${lastName(P[1]?.name)}`)}
 $('lpList').addEventListener('click',e=>{
- if(e.target.closest('#lpBackT')){ROUND=null;TOURS.length?renderTours():loadTours();lpTop(LPS);return}
+ const sg=e.target.closest('[data-ps-go]');if(sg){LPS=$('lpList').scrollTop;LPY=window.scrollY;playerSearch(sg.dataset.psGo);lpTop();return}
+ if(e.target.closest('#lpBackS')){PSR=null;renderTours();lpTop(LPS);return}
+ const pg=e.target.closest('[data-pg]');if(pg){const[rid,gid]=pg.dataset.pg.split('|');const d=RC.get(rid);if(d)followFromRound(d,d.games.find(y=>y.id===gid));return}
+ if(e.target.closest('#lpBackT')){ROUND=null;RQ='';PSR=null;TOURS.length?renderTours():loadTours();lpTop(LPS);return}
  if(e.target.closest('#lpRef')&&ROUND){loadRound(ROUND.round.id);return}
  const r=e.target.closest('[data-r]');if(r){LPS=$('lpList').scrollTop;LPY=window.scrollY;loadRound(r.dataset.r);lpTop();return}
  const b=e.target.closest('[data-g]');if(b&&ROUND){const x=ROUND.games.find(y=>y.id===b.dataset.g);if(!x||!/^[A-Za-z0-9]{8}$/.test(x.id))return;
   const ex=G.games.find(g=>g.live&&g.live.game===x.id);if(ex){switchTo(ex.id);closePick();return}
   const P=x.players||[];
-  followLive({kind:'bc',round:ROUND.round.id,game:x.id,delay:+ROUND.round.delay||0,white:{name:P[0]?.name||'Hvit',elo:String(P[0]?.rating||''),title:P[0]?.title||'',fed:P[0]?.fed||''},black:{name:P[1]?.name||'Svart',elo:String(P[1]?.rating||''),title:P[1]?.title||'',fed:P[1]?.fed||''}},`${lastName(P[0]?.name)} – ${lastName(P[1]?.name)}`)}
+  followLive({kind:'bc',round:ROUND.round.id,game:x.id,odelay:+ROUND.round.delay||0,white:{name:P[0]?.name||'Hvit',elo:String(P[0]?.rating||''),title:P[0]?.title||'',fed:P[0]?.fed||''},black:{name:P[1]?.name||'Svart',elo:String(P[1]?.rating||''),title:P[1]?.title||'',fed:P[1]?.fed||''}},`${lastName(P[0]?.name)} – ${lastName(P[1]?.name)}`)}
 });
 function parseUrl(u){let m;
  if(m=/lichess\.org\/broadcast\/[^\/\s]+\/[^\/\s]+\/([A-Za-z0-9]{8})(?:\/([A-Za-z0-9]{8}))?/.exec(u))return m[2]?{kind:'bc',round:m[1],game:m[2]}:{kind:'round',round:m[1]};
