@@ -1821,7 +1821,9 @@ function toPGN(g){const s=g.S,m=g.mode||{},bl=turn(s.root)==='b',fm=+s.root.spli
 async function sharePGN(){const g=curGame();if(!g)return;const t=toPGN(g),fn=(g.name||'parti').replace(/[^\wæøåÆØÅ -]/g,'').trim()+'.pgn';
  try{if(navigator.canShare?.({files:[new File([t],fn,{type:'application/x-chess-pgn'})]})){await navigator.share({files:[new File([t],fn,{type:'application/x-chess-pgn'})],title:g.name});return}}catch(e){if(e?.name==='AbortError')return}
  dl(t,fn,'application/x-chess-pgn')}
-function dl(t,fn,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function dl(t,fn,type){
+ if(!DIRECT){try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:fn,data:t});return}}catch(e){if(/cancel|declin|abort/i.test(String(e?.code||e?.name||'')))return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 async function toLichess(){const g=curGame();if(!g||!g.S.moves.length){pmsg('Spillet har ingen trekk å analysere.','warn');return}
  pmsg('Sender partiet til Lichess…');
  try{const r=await fetch('https://lichess.org/api/import',{method:'POST',body:new URLSearchParams({pgn:toPGN(g)})});const j=await r.json();if(!r.ok||!j.url)throw 0;open(j.url,'_blank');pmsg('Partiet er åpnet i Lichess-analysen.','ok')}
