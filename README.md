@@ -28,6 +28,7 @@ Lysene på brettet: oransje = ta bort brikken, grønn = sett en brikke her, blå
 | 🌍 Spill på nett | Lichess: finn motstander (10 min+), Lichess AI eller utfordre venner fra vennelisten. Motstanderen kan bruke lichess.org eller Lichess-appen. Innlogging kan overføres fra telefonen med QR-kode eller kode. |
 | ⚔️ Utfordringer | Når en venn utfordrer deg på Lichess, dukker et banner opp øverst på skjermen med lyd og vibrering (og systemvarsel med «🔔 Varsle meg»). «Godta og spill» starter partiet. «🏠 Til startskjermen» lar et Lichess-parti gå videre i bakgrunnen. |
 | 📺 Direkte | Flagg ved spillerne, søk etter spiller eller land (🇳🇴 Norske spillere), valgfri forsinkelse for å følge TV-sendingen, klokke som teller ned, stillingsverdi i bonder. |
+| 📷 Bildelesing | Last opp et skjermbilde (chess.com, Lichess o.l.). Brettet finnes automatisk, og brikkene leses lokalt på nettbrettet ved å sammenligne silhuetter og lære brikkesettet i bildet. Usikre ruter merkes med rødt – kontroller og rett med «Rediger». |
 | 🧩 Oppgaver | Taktikkoppgaver fra Lichess etter vanskelighet og tema. Løsningen kan vises trekk for trekk. |
 | 📖 Åpninger | Ni åpninger. Feil trekk lyser rødt. |
 | 🏆 Gjett trekket | Gjett trekkene i eget eller kjent parti. |
