@@ -1054,7 +1054,7 @@ const isEmpty=()=>!edit&&!S.moves.length&&S.root.split(' ')[0]==='8/8/8/8/8/8/8/
 const curGame=()=>G.games.find(g=>g.id===G.active);
 const gid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function syncOut(){const g=curGame();if(g){g.S=S;g.flags=[...flags]}}
-function save(){syncOut();try{localStorage.setItem('sjakkbilde:v2',JSON.stringify(G))}catch(e){}renderTabs()}
+function save(){syncOut();try{localStorage.setItem('sjakkbilde:v2',JSON.stringify(G))}catch(e){}renderTabs();cloudSave()}
 function snap(){syncOut();return{G}}
 function thumb(g){const fen=g.S.idx?g.S.moves[g.S.idx-1].fen:g.S.root,b=parse(fen);let h='';
  const lm=g.S.idx?g.S.moves[g.S.idx-1]:null;
@@ -1124,7 +1124,60 @@ function start(d){
  G={games:list,active:g&&list.some(x=>x.id===g.active)?g.active:list[0].id};
  const c=curGame();S=c.S;flags=new Set(c.flags);
  update();showTab();
+ if(CL.base==null){CL.base=JSON.stringify(G);CL.hot=!!(d&&d.G)}
 }
+/* ---------- lagring i Claude (bare når appen kjører som artefakt) ----------
+   Hvert spill er et eget dokument i brukerens private område, pluss et oversiktsdokument.
+   Ingenting skrives før lagret innhold er lest ferdig, så gamle partier aldri overskrives. */
+const CL={base:null,hot:false,col:null,ready:false,t:0,busy:false,again:false,last:{},lastMeta:'',note:''};
+const clId=id=>'g_'+String(id).replace(/[^A-Za-z0-9_.~:@+-]/g,'_').slice(0,150);
+function cloudSave(){if(!CL.ready)return;clearTimeout(CL.t);CL.t=setTimeout(cloudPut,1200)}
+async function cloudPut(){
+ if(!CL.col)return;if(CL.busy){CL.again=true;return}CL.busy=true;
+ try{
+  syncOut();const ids=new Set();
+  for(const g of G.games){const k=clId(g.id);ids.add(k);const j=JSON.stringify(g);if(CL.last[k]===j)continue;
+   await CL.col.doc(k).set({g:j,at:Date.now()});CL.last[k]=j}
+  for(const k of Object.keys(CL.last))if(!ids.has(k)){await CL.col.doc(k).delete();delete CL.last[k]}
+  const m=JSON.stringify({order:G.games.map(g=>clId(g.id)),active:clId(G.active)});
+  if(m!==CL.lastMeta){await CL.col.doc('meta').set({m,at:Date.now()});CL.lastMeta=m}
+  if(CL.note){CL.note='';pmsg('Partiene lagres i Claude igjen.','ok')}
+ }catch(e){const c=e?.code;CL.note=c||'feil';
+  pmsg(c==='quota_exceeded'?'Lagringen i Claude er full. Slett noen gamle spill.':c==='invalid_argument'||c==='not_granted'||c==='revoked'?'Partiene kan ikke lagres i Claude her. De ligger bare i denne nettleseren.':'Klarte ikke å lagre i Claude akkurat nå. Prøver igjen ved neste trekk.','warn')}
+ finally{CL.busy=false;if(CL.again){CL.again=false;cloudPut()}}}
+async function cloudInit(){
+ let db=null,id=null;
+ try{db=await window.claude?.use?.('db');const u=await window.claude?.use?.('user');id=u&&await u.id()}catch(e){}
+ if(!db||!id)return;
+ let col;try{col=db.collection('data/users/'+id)}catch(e){return}
+ const snap=await new Promise(res=>{let un=null,done=false;
+  const fin=v=>{if(done)return;done=true;clearTimeout(to);try{un&&un()}catch(e){}res(v)};
+  const to=setTimeout(()=>fin(null),10000);
+  try{un=col.onSnapshot(q=>{if(!q.metadata.fromCache)fin(q)},()=>fin(null))}catch(e){fin(null)}});
+ if(!snap){pmsg('Fikk ikke kontakt med lagringen i Claude. Partiene lagres bare i denne nettleseren nå.','warn');return}
+ const games={};let meta=null;
+ for(const d of snap.docs){const x=d.data()||{};
+  if(d.id==='meta'){try{meta=JSON.parse(x.m)}catch(e){}continue}
+  try{const g=clean(JSON.parse(x.g));if(g){games[d.id]=g;CL.last[d.id]=x.g}}catch(e){}}
+ if(meta)CL.lastMeta=JSON.stringify(meta);
+ const keys=Object.keys(games);
+ CL.col=col;
+ if(keys.length){
+  const order=(meta?.order||[]).filter(k=>games[k]).concat(keys.filter(k=>!(meta?.order||[]).includes(k)));
+  const stored=order.map(k=>games[k]);
+  syncOut();const dirty=CL.hot||JSON.stringify(G)!==CL.base;
+  if(!dirty){
+   const act=stored.find(g=>clId(g.id)===meta?.active)||stored[0];
+   CL.base=null;start({G:{games:stored,active:act.id}});
+   try{localStorage.setItem('sjakkbilde:v2',JSON.stringify(G))}catch(e){}
+   pmsg(`Hentet ${stored.length} lagrede spill fra Claude.`,'ok');renderTabs()}
+  else{const have=new Set(G.games.map(g=>clId(g.id)));
+   for(const g of stored)if(!have.has(clId(g.id)))G.games.push(g);renderTabs()}
+ }
+ CL.ready=true;
+ const empty=G.games.length===1&&!G.games[0].S.moves.length&&!G.games[0].mode&&!G.games[0].live&&G.games[0].S.root===START;
+ if(!keys.length&&empty)return;
+ cloudPut()}
 /* ---------- live ---------- */
 const KS='Keenable Web Search',DIRECT=!window.claude;let MCP=null,guessOn=false,polling=null,tickT=0,TOURS=[],ROUND=null;
 const unmd=t=>t.replace(/\\(.)/g,'$1');
@@ -1546,9 +1599,10 @@ function gcTestLeds(){if(!GC.on)return;GC.test=Date.now();
  gcMsg('Lystest: rad 4 skal lyse a–b lilla, c–d blått, e–f rødt og g–h grønt, og d5–e5 oransje, i 5 sekunder. Stemmer ikke fargene eller rutene, si fra (og prøv «Kalibrer» hvis rutene er feil).','ok');
  setTimeout(()=>{GC.test=0;GC.ledKey=null;gcSoon()},5000)}
 function gcMsg(t,c){GC.msg=t;GC.cls=c||'';renderGC()}
-let wlP=false;function gcWake(){
- if(GC.on&&'wakeLock' in navigator&&!GC.wl&&!wlP&&document.visibilityState==='visible'){wlP=true;navigator.wakeLock.request('screen').then(l=>{GC.wl=l;l.addEventListener('release',()=>{GC.wl=null})}).catch(()=>{}).finally(()=>{wlP=false})}
- else if(!GC.on&&GC.wl){GC.wl.release().catch(()=>{});GC.wl=null}}
+/* skjermen holdes våken når brettet er tilkoblet eller appen er i fullskjerm */
+let wlP=false;const wakeWant=()=>GC.on||document.body.classList.contains('fs');function gcWake(){
+ if(wakeWant()&&'wakeLock' in navigator&&!GC.wl&&!wlP&&document.visibilityState==='visible'){wlP=true;navigator.wakeLock.request('screen').then(l=>{GC.wl=l;l.addEventListener('release',()=>{GC.wl=null})}).catch(()=>{}).finally(()=>{wlP=false})}
+ else if(!wakeWant()&&GC.wl){GC.wl.release().catch(()=>{});GC.wl=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')gcWake()});
 function renderGC(){
  gcWake();
@@ -2127,7 +2181,7 @@ function setFs(on){const bd=document.body;if(on===bd.classList.contains('fs'))re
   try{const r=document.documentElement.requestFullscreen?.({navigationUI:'hide'});r?.catch?.(()=>{})}catch(e){}}
  else{$('palette').before(v,$('pTop'),$('bwrap'),$('pBot'),$('lDev'),$('pWarn'),$('gcBar'),$('tools'),$('hBar'));if(FSH.lb?.parentNode)FSH.lb.replaceWith($('liveBar'));if(FSH.mv?.parentNode)FSH.mv.replaceWith($('moves'));Sd.append($('fsBar'),$('fsMv'));bd.classList.remove('fs');M.hidden=Sd.hidden=true;
   if(document.fullscreenElement)try{document.exitFullscreen().catch(()=>{})}catch(e){}}
- movesAt='';renderMoves();setTimeout(()=>{movesAt='';renderMoves()},350);
+ movesAt='';renderMoves();setTimeout(()=>{movesAt='';renderMoves()},350);gcWake();
  $('bFs').textContent=on?'✖ Lukk fullskjerm':'⛶ Fullskjerm';$('bFs').setAttribute('aria-pressed',on);renderPlay();fitSoon();setTimeout(fitSoon,300)}
 $('bFs').onclick=()=>setFs(!document.body.classList.contains('fs'));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFs(false);fitSoon()});
@@ -2186,6 +2240,7 @@ $('gcLum').onchange=e=>{PS.lum=+e.target.value;psave();GC.ledKey=null;gcSoon()};
 window.claude?.hot?.snapshot?.(snap);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 (async()=>{
+ if(!DIRECT)cloudInit();
  try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}
  try{canImg=!!(sample&&(await sample.limits()).images)}catch(e){}
  try{MCP=await window.claude?.use?.('mcp')}catch(e){MCP=null}
